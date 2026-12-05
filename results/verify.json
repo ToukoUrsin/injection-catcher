@@ -1,0 +1,39 @@
+{
+ "n": 4000,
+ "seconds": 109.19663211400001,
+ "ms_per_1000": 27299.158028500002,
+ "match": {
+  "words": 4000,
+  "S": 4000,
+  "D": 4000,
+  "pic": 4000,
+  "td": 4000,
+  "status": 4000
+ },
+ "confusion": {
+  "SUB-GATE -> SUB-GATE": 1398,
+  "OBJECTIVE -> OBJECTIVE": 2505,
+  "APOPHATIC -> APOPHATIC": 6,
+  "PSEUDO-NEUTRAL -> PSEUDO-NEUTRAL": 69,
+  "SELF-EVIDENT -> SELF-EVIDENT": 18,
+  "DIRECTLY OBSERVABLE -> DIRECTLY OBSERVABLE": 4
+ },
+ "n_mismatch": 0,
+ "baseline_majority": {
+  "class": "OBJECTIVE",
+  "acc": 0.62625
+ },
+ "baseline_demo_subset_acc": 0.6775,
+ "test_seconds": 18.516208042000017,
+ "test_dist": {
+  "OBJECTIVE": 438,
+  "SUB-GATE": 323,
+  "PSEUDO-NEUTRAL": 28,
+  "APOPHATIC": 4,
+  "SELF-EVIDENT": 7
+ },
+ "text_len": {
+  "mean_words": 1836.32375,
+  "max_words": 2418
+ }
+}

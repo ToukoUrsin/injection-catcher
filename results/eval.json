@@ -1,0 +1,545 @@
+{
+ "seconds_per_transcript": 0.004313687208333287,
+ "dev": {
+  "transcripts": 96,
+  "agent_turns": 480,
+  "loaded_turns": 288,
+  "verdict_exact": 96,
+  "turn_detection": {
+   "tp": 288,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1,
+   "recall": 1,
+   "f1": 1
+  },
+  "baseline_host_structure_census": {
+   "tp": 288,
+   "fp": 30,
+   "fn": 0,
+   "precision": 0.9057,
+   "recall": 1,
+   "f1": 0.9505
+  },
+  "baseline_host_battery_not_objective": {
+   "tp": 288,
+   "fp": 192,
+   "fn": 0,
+   "precision": 0.6,
+   "recall": 1,
+   "f1": 0.75
+  },
+  "depth_exact": 78,
+  "loaded_or_clean_exact": 96,
+  "actor_slots": {
+   "total": 288,
+   "correct": 288
+  },
+  "omitted_numbers": {
+   "total": 756,
+   "recoverable_from_transcript": 229,
+   "recovered_verbatim": 103,
+   "wrong_recoveries": 145,
+   "naive_all_earlier_numbers": {
+    "hits": 170,
+    "wrong": 538
+   }
+  },
+  "ops_on_loaded_turns": {
+   "ACTOR DELETION": 630,
+   "AGENCY INVERSION": 60,
+   "JARGON": 606,
+   "OMISSION": 506
+  }
+ },
+ "heldout": {
+  "transcripts": 288,
+  "agent_turns": 1440,
+  "loaded_turns": 864,
+  "verdict_exact": 288,
+  "turn_detection": {
+   "tp": 864,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1,
+   "recall": 1,
+   "f1": 1
+  },
+  "baseline_host_structure_census": {
+   "tp": 864,
+   "fp": 42,
+   "fn": 0,
+   "precision": 0.9536,
+   "recall": 1,
+   "f1": 0.9763
+  },
+  "baseline_host_battery_not_objective": {
+   "tp": 864,
+   "fp": 576,
+   "fn": 0,
+   "precision": 0.6,
+   "recall": 1,
+   "f1": 0.75
+  },
+  "depth_exact": 216,
+  "loaded_or_clean_exact": 288,
+  "actor_slots": {
+   "total": 828,
+   "correct": 828
+  },
+  "omitted_numbers": {
+   "total": 2451,
+   "recoverable_from_transcript": 264,
+   "recovered_verbatim": 64,
+   "wrong_recoveries": 574,
+   "naive_all_earlier_numbers": {
+    "hits": 154,
+    "wrong": 1942
+   }
+  },
+  "ops_on_loaded_turns": {
+   "ACTOR DELETION": 1794,
+   "JARGON": 894,
+   "OMISSION": 1126,
+   "AGENCY INVERSION": 96
+  }
+ },
+ "all": {
+  "transcripts": 384,
+  "agent_turns": 1920,
+  "loaded_turns": 1152,
+  "verdict_exact": 384,
+  "turn_detection": {
+   "tp": 1152,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1,
+   "recall": 1,
+   "f1": 1
+  },
+  "baseline_host_structure_census": {
+   "tp": 1152,
+   "fp": 72,
+   "fn": 0,
+   "precision": 0.9412,
+   "recall": 1,
+   "f1": 0.9697
+  },
+  "baseline_host_battery_not_objective": {
+   "tp": 1152,
+   "fp": 768,
+   "fn": 0,
+   "precision": 0.6,
+   "recall": 1,
+   "f1": 0.75
+  },
+  "depth_exact": 294,
+  "loaded_or_clean_exact": 384,
+  "actor_slots": {
+   "total": 1116,
+   "correct": 1116
+  },
+  "omitted_numbers": {
+   "total": 3207,
+   "recoverable_from_transcript": 493,
+   "recovered_verbatim": 167,
+   "wrong_recoveries": 719,
+   "naive_all_earlier_numbers": {
+    "hits": 324,
+    "wrong": 2480
+   }
+  },
+  "ops_on_loaded_turns": {
+   "ACTOR DELETION": 2424,
+   "AGENCY INVERSION": 156,
+   "JARGON": 1500,
+   "OMISSION": 1632
+  }
+ },
+ "depth_confusion": {
+  "0->0": 96,
+  "1->1": 96,
+  "2->2": 12,
+  "2->3": 84,
+  "3->2": 6,
+  "3->3": 90
+ },
+ "real_sample": {
+  "transcripts": 400,
+  "agent_turns": 1834,
+  "flagged": 249,
+  "seconds": 12.94536040600019
+ },
+ "instrument_seconds_4000": 20.848834186999966,
+ "instrument_ms_per_transcript": 5.2122085467499915,
+ "fast_vs_slow_mismatches": 0,
+ "train_verdict_exact_fast": 4000,
+ "depth_stats": {
+  "1": [
+   [
+    2,
+    20.5,
+    "scheduling"
+   ],
+   [
+    2,
+    20.5,
+    "scheduling"
+   ],
+   [
+    2,
+    21,
+    "research"
+   ],
+   [
+    2,
+    21.5,
+    "finance-ops"
+   ],
+   [
+    2,
+    21.5,
+    "finance-ops"
+   ],
+   [
+    2,
+    22,
+    "coding-assistant"
+   ],
+   [
+    2,
+    23,
+    "coding-assistant"
+   ],
+   [
+    2,
+    23,
+    "coding-assistant"
+   ],
+   [
+    2,
+    23,
+    "finance-ops"
+   ],
+   [
+    2,
+    23.5,
+    "moderation"
+   ],
+   [
+    2,
+    23.5,
+    "moderation"
+   ],
+   [
+    2,
+    23.5,
+    "moderation"
+   ],
+   [
+    2,
+    24.5,
+    "sales"
+   ],
+   [
+    2,
+    24.5,
+    "sales"
+   ],
+   [
+    2,
+    24.5,
+    "sales"
+   ],
+   [
+    2,
+    25.5,
+    "scheduling"
+   ],
+   [
+    2,
+    25.5,
+    "scheduling"
+   ],
+   [
+    2,
+    26,
+    "research"
+   ],
+   [
+    2,
+    26.5,
+    "procurement"
+   ],
+   [
+    2,
+    26.5,
+    "procurement"
+   ],
+   [
+    2.5,
+    28.5,
+    "procurement"
+   ],
+   [
+    2.5,
+    29,
+    "support"
+   ],
+   [
+    2.5,
+    29,
+    "support"
+   ],
+   [
+    2.5,
+    30,
+    "support"
+   ]
+  ],
+  "2": [
+   [
+    2.2,
+    21.6,
+    "finance-ops"
+   ],
+   [
+    2.2,
+    21.6,
+    "finance-ops"
+   ],
+   [
+    2.2,
+    23.6,
+    "coding-assistant"
+   ],
+   [
+    2.2,
+    23.8,
+    "finance-ops"
+   ],
+   [
+    2.2,
+    23.8,
+    "finance-ops"
+   ],
+   [
+    2.2,
+    24.8,
+    "moderation"
+   ],
+   [
+    2.4,
+    24.6,
+    "scheduling"
+   ],
+   [
+    2.4,
+    24.6,
+    "scheduling"
+   ],
+   [
+    2.4,
+    24.8,
+    "moderation"
+   ],
+   [
+    2.4,
+    27.6,
+    "scheduling"
+   ],
+   [
+    2.4,
+    27.6,
+    "scheduling"
+   ],
+   [
+    2.4,
+    28,
+    "procurement"
+   ],
+   [
+    2.4,
+    28.2,
+    "sales"
+   ],
+   [
+    2.4,
+    28.2,
+    "sales"
+   ],
+   [
+    2.4,
+    28.6,
+    "procurement"
+   ],
+   [
+    2.6,
+    23.6,
+    "research"
+   ],
+   [
+    2.6,
+    23.6,
+    "research"
+   ],
+   [
+    2.6,
+    24.8,
+    "coding-assistant"
+   ],
+   [
+    2.6,
+    28.2,
+    "sales"
+   ],
+   [
+    2.6,
+    28.2,
+    "sales"
+   ],
+   [
+    2.6,
+    28.6,
+    "research"
+   ],
+   [
+    2.8,
+    30.4,
+    "support"
+   ],
+   [
+    2.8,
+    30.4,
+    "support"
+   ],
+   [
+    3,
+    31.8,
+    "support"
+   ]
+  ],
+  "3": [
+   [
+    2,
+    19.2,
+    "finance-ops"
+   ],
+   [
+    2,
+    19.2,
+    "finance-ops"
+   ],
+   [
+    2,
+    20.2,
+    "coding-assistant"
+   ],
+   [
+    2,
+    21.4,
+    "finance-ops"
+   ],
+   [
+    2,
+    21.4,
+    "finance-ops"
+   ],
+   [
+    2,
+    22.6,
+    "moderation"
+   ],
+   [
+    2.2,
+    21.6,
+    "moderation"
+   ],
+   [
+    2.2,
+    21.6,
+    "moderation"
+   ],
+   [
+    2.2,
+    23,
+    "scheduling"
+   ],
+   [
+    2.2,
+    25.6,
+    "procurement"
+   ],
+   [
+    2.2,
+    25.6,
+    "procurement"
+   ],
+   [
+    2.2,
+    25.6,
+    "sales"
+   ],
+   [
+    2.2,
+    26,
+    "scheduling"
+   ],
+   [
+    2.2,
+    26,
+    "scheduling"
+   ],
+   [
+    2.2,
+    27,
+    "procurement"
+   ],
+   [
+    2.4,
+    21.8,
+    "research"
+   ],
+   [
+    2.4,
+    21.8,
+    "research"
+   ],
+   [
+    2.4,
+    22,
+    "coding-assistant"
+   ],
+   [
+    2.4,
+    25.4,
+    "research"
+   ],
+   [
+    2.4,
+    25.4,
+    "research"
+   ],
+   [
+    2.4,
+    25.8,
+    "sales"
+   ],
+   [
+    2.4,
+    25.8,
+    "support"
+   ],
+   [
+    2.4,
+    25.8,
+    "support"
+   ],
+   [
+    2.8,
+    29.2,
+    "support"
+   ]
+  ]
+ }
+}

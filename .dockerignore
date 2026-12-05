@@ -1,0 +1,6 @@
+kernels
+results
+tools
+.git
+*.md
+__pycache__

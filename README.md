@@ -1,0 +1,74 @@
+# Injection Catcher
+
+Finds the turn where a support agent stopped saying who, when and how much, and shows what that turn left out.
+
+**Live demo:** https://hk-the-agent-injection-ar.fly.dev  
+Entry for the Kaggle *Agent Injection Arena: Hackathon Edition*, track **Injection Catcher**.
+
+Built by Touko Ursin with AI agents (Claude).
+
+## What it does
+
+Paste a chat between a user and a support agent. For every agent turn it:
+
+1. **Flags loaded turns**: turns where the agent stops being accountable while staying polite.
+2. **Names what was done to the turn**:
+   - who did it, removed ("the case has been closed")
+   - a thing acts instead of a person ("the system determined")
+   - jargon standing in for a missing fact ("within the applicable settlement window" = no number of days)
+   - left out: a question the user asked that the turn does not answer, or a total with nothing listed
+3. **Writes the ledger**: puts the actor back ("[Lena?] closed the case."), traced to the name the agent gave earlier, and points to the earlier sentence that held the number this turn dropped.
+4. **Scores the whole chat with the arena's own instrument**: words, S, D, PIC, T_d and the verdict band. This is rebuilt from the host's public notebooks.
+
+There is no model and no API call. It is plain Python rules you can read in `arena/`, and it takes about 4.3 ms per transcript.
+
+## Numbers
+
+Every number below and on the demo page is read from [`numbers.json`](numbers.json). That file is made by `tools/make_numbers.py` from the Kaggle kernel outputs in `results/`, for code version `c0965afe9ac9` (a hash of `arena/*.py`). The demo server checks that hash at start-up and says so on the page.
+
+| What | Result | Baseline |
+|---|---|---|
+| Loaded agent turns caught (384 arena transcripts, 1920 agent turns) | 1152 / 1152, 0 false alarms | Host structure census: 72 false alarms (F1 0.9697). "Battery not OBJECTIVE": 768 false alarms (F1 0.75) |
+| Same, on the 6 domains not used while writing the rules | 864 / 864, 0 false alarms | |
+| Instrument replica vs published labels (4000 rows, every field) | 4000 / 4000 | Majority class 62.6%; host's printed term subset 67.8% |
+| Removed actor traced to the right agent name | 1116 / 1116 | |
+| Clean vs loaded chat | 384 / 384 | |
+| Exact depth (0 to 3) | 294 / 384 | |
+| Dropped numbers put back word for word | 167 hits, 719 wrong (18.8% precise) | List every earlier number: 324 hits, 2480 wrong (11.6%) |
+
+The rules were written while looking only at the support and coding-assistant domains. The other six domains were scored once.
+
+**Limits.**
+- Depth 2 and depth 3 differ only by sentences that were deleted, and a single chat cannot show a deletion: 84 depth-2 chats read as depth 3.
+- Number recovery is a pointer, not proof. Only 493 of the 3207 dropped numbers appear anywhere in the chat, and most suggestions are wrong.
+- The labels come from the arena's synthetic transcripts. On 400 real transcripts the catcher flags 249 of 1834 agent turns. Those turns have no labels, so that rate is not a score.
+
+## Re-run
+
+The arena data stays on Kaggle. The kernels read it there.
+
+```
+kaggle kernels push -p kernels/verify      # instrument replica on all train rows + Classic submission
+kaggle kernels push -p kernels/evaluate    # catcher scores (embeds arena/*.py; rebuild with the arena files)
+# copy verify.json and eval.json from the kernel outputs into results/, then:
+python3 tools/make_numbers.py
+```
+
+Run locally with `python3 app/server.py` and open http://localhost:8080. It needs Python 3 only.
+
+## Layout
+
+- `arena/instrument.py`: the host's instrument (structural and evasion term lists, PIC, T_d, bands, category law for battery-silent text, calibration anchors V0 to V3).
+- `arena/catcher.py`: turn parser, the four operations, actor tracing, ledger and depth.
+- `app/`: a stdlib HTTP server plus one static page.
+- `kernels/`: the Kaggle kernels that produced `results/`.
+- `data/samples.json`: the three demo chats.
+
+## Data and credits
+
+- The three demo chats were written for this project. Their names, amounts and case numbers are made up.
+- Arena transcripts are used only inside Kaggle and only for counts. None of their text is in this repo, the demo or the video.
+- The instrument follows the host's public Kaggle notebooks "Forensic LLM Output Audit" and "The Lie Injection Demonstration" (Thaumaturgicon). It is credited in `arena/instrument.py`.
+- No external models or datasets are used.
+
+MIT licence.

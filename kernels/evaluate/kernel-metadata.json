@@ -1,0 +1,17 @@
+{
+ "id": "toukoursin/agent-injection-arena-evaluate",
+ "title": "agent injection arena evaluate",
+ "code_file": "evaluate.py",
+ "language": "python",
+ "kernel_type": "script",
+ "is_private": true,
+ "enable_gpu": false,
+ "enable_tpu": false,
+ "enable_internet": false,
+ "competition_sources": [
+  "the-agent-injection-arena"
+ ],
+ "dataset_sources": [],
+ "kernel_sources": [],
+ "model_sources": []
+}
