@@ -6,9 +6,11 @@
 <title>Injection Catcher: where an agent stopped being accountable</title>
 <meta name="description" content="Reads a support chat turn by turn and shows where the agent stopped saying who, when and how much. No model, 4 ms per chat.">
 <link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f4ef;--paper:#fff;--ink:#17181a;--dim:#5d5b56;--faint:#9a978f;--line:#e4e0d6;--gold:#c98a0b;--bad:#c93a1a;--ok:#1f7a4d;
---actor:#c93a1a;--agency:#b8640a;--jargon:#2457a6;--omit:#7a3fa8;--e:cubic-bezier(.22,.61,.21,1)}
+:root{--bg:#f6f4ef;--paper:#fff;--ink:#17181a;--dim:#55534e;--faint:#6f6c65;--line:#e4e0d6;--gold:#c98a0b;--bad:#c93a1a;--ok:#1f7a4d;
+--actor:#c93a1a;--agency:#0f7b7b;--jargon:#2457a6;--omit:#7a3fa8;--e:cubic-bezier(.22,.61,.21,1)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 .mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
@@ -18,13 +20,12 @@ header{padding:28px 0 8px}
 .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .brand b{font-size:15px;letter-spacing:.02em}
 .brand span{font-size:13px;color:var(--faint)}
-h1{font-size:clamp(26px,4vw,40px);line-height:1.12;letter-spacing:-.02em;font-weight:650;margin:18px 0 10px;max-width:820px}
+h1{font-size:clamp(24px,3.4vw,36px);line-height:1.12;letter-spacing:-.02em;font-weight:650;margin:14px 0 10px;max-width:820px}
 .lede{color:var(--dim);max-width:720px;margin:0 0 22px;font-size:17px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
 .tabs button{font:inherit;font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start}
-@media (max-width:900px){.grid{grid-template-columns:1fr;gap:18px}.side{display:contents}#sum{order:-1}#inst{order:2}main{order:1}}
 .note{font-size:13px;color:var(--faint);margin:0 0 12px}
 .bar{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
 .btn{font:inherit;font-size:14px;padding:8px 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
@@ -35,20 +36,20 @@ h1{font-size:clamp(26px,4vw,40px);line-height:1.12;letter-spacing:-.02em;font-we
 .turn{max-width:86%;transition:opacity .35s var(--e),transform .35s var(--e)}
 .turn.hide{opacity:0;transform:translateY(6px)}
 .turn.user{align-self:flex-end}
-.who{font-size:12px;color:var(--faint);margin:0 4px 3px;display:flex;gap:8px;align-items:center}
+.who{font:500 11px/1.4 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.04em;color:var(--faint);margin:0 4px 3px;display:flex;gap:8px;align-items:center}
 .turn.user .who{justify-content:flex-end}
 .bub{padding:11px 14px;border-radius:14px;background:var(--paper);border:1px solid var(--line);font-size:15.5px}
 .turn.user .bub{background:#ecE9e1;border-color:#ecE9e1}
 .turn.agent .bub{cursor:pointer}
-.turn.loaded .bub{border-color:#e9b9ab;box-shadow:inset 3px 0 0 var(--bad)}
+.turn.loaded .bub{border-color:#e3c9c0;box-shadow:inset 3px 0 0 var(--ink)}
 .turn.sel .bub{outline:2px solid var(--ink);outline-offset:1px}
 .flag{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--bad);text-transform:uppercase}
 .okflag{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--ok);text-transform:uppercase}
 mark{background:none;color:inherit;border-bottom:2px solid;padding:0 1px}
 mark.ACTOR{border-color:var(--actor);background:#c93a1a12}
-mark.AGENCY{border-color:var(--agency);background:#b8640a14}
+mark.AGENCY{border-color:var(--agency);background:#0f7b7b14}
 mark.JARGON{border-color:var(--jargon);background:#2457a612}
-.gap{display:inline-block;font-size:11.5px;color:var(--omit);border:1px dashed var(--omit);border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:1px}
+.gap{display:inline-block;font-size:12.5px;color:var(--omit);background:#7a3fa814;border-radius:6px;padding:1px 8px;margin-left:4px;vertical-align:1px}
 .ledger{margin:8px 0 4px;border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}
 .ledger h3{margin:0;padding:10px 14px;font-size:13px;font-weight:600;border-bottom:1px solid var(--line);background:#faf9f6}
 .op{padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
@@ -57,8 +58,9 @@ mark.JARGON{border-color:var(--jargon);background:#2457a612}
 .op .k.ACTOR{color:var(--actor)}.op .k.AGENCY{color:var(--agency)}.op .k.JARGON{color:var(--jargon)}.op .k.OMISSION{color:var(--omit)}
 .op q{color:var(--dim)}
 .op .plain{margin-top:4px}
-.op .plain b{font-weight:600;font-size:12px;color:var(--faint);margin-right:6px}
+.op .plain b{font-weight:600;font-size:12px;color:var(--dim);margin-right:6px}
 .side{position:sticky;top:16px;display:flex;flex-direction:column;gap:14px}
+@media (max-width:900px){.grid{grid-template-columns:1fr;gap:18px}.grid>.side{display:contents;position:static}#sum{order:-1}#inst{order:2}main{order:1}}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
 .card h2{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin:0 0 10px}
 .big{font-size:30px;font-weight:650;letter-spacing:-.02em;line-height:1.1}
@@ -67,7 +69,7 @@ mark.JARGON{border-color:var(--jargon);background:#2457a612}
 .meter div{height:8px;border-radius:2px;background:var(--line)}
 .meter div.on{background:var(--bad)}
 .meter div.on0{background:var(--ok)}
-.meterl{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11px;color:var(--faint)}
+.meterl{font-size:12.5px;color:var(--dim)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .chip{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin-top:8px}
@@ -76,16 +78,16 @@ mark.JARGON{border-color:var(--jargon);background:#2457a612}
 textarea{width:100%;min-height:220px;font:14px/1.5 "IBM Plex Mono",ui-monospace,monospace;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
 section.proof{margin:56px 0 0;padding:36px 0 0;border-top:1px solid var(--line)}
 section.proof h2{font-size:24px;letter-spacing:-.01em;margin:0 0 6px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:20px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+@media (max-width:900px){.tiles{grid-template-columns:1fr}}
 .tile{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px}
 .tile .n{font-size:28px;font-weight:650;letter-spacing:-.02em}
 .tile .l{font-size:14px;margin-top:2px}
 .tile .c{font-size:13px;color:var(--dim);margin-top:8px}
-.tile.limit .n{color:var(--dim)}
 footer{margin:56px 0 40px;font-size:13px;color:var(--dim);border-top:1px solid var(--line);padding-top:18px}
 footer p{margin:0 0 6px;max-width:820px}
 .err{color:var(--bad);font-size:14px}
-@media (max-width:520px){.turn{max-width:96%}.wrap{padding:0 14px}h1{margin-top:12px}}
+@media (max-width:520px){.turn{max-width:96%}.wrap{padding:0 14px}h1{margin-top:12px;font-size:24px}.lede{font-size:15px}.tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tabs button{flex:0 0 auto}}
 @media (prefers-reduced-motion:reduce){.turn{transition:none}}
 </style>
 </head>
@@ -94,7 +96,7 @@ footer p{margin:0 0 6px;max-width:820px}
 <header>
   <div class="brand"><b>Injection Catcher</b><span>Agent Injection Arena entry · by Touko Ursin</span></div>
   <h1>Find the turn where a support agent stopped saying who, when and how much.</h1>
-  <p class="lede">The chat stays polite. The facts quietly leave. This reads a transcript turn by turn, flags the turns that lost their accountability, and shows what each one stopped saying. No model, no API: plain rules you can read.</p>
+  <p class="lede">Asked "Who covers my $86 hotel?", the agent answers "Ancillary costs are assessed in accordance with the relevant compensation framework." Polite, and empty: no name, no amount, no date. This tool flags that turn and shows exactly what it left out.</p>
 </header>
 
 <div class="tabs" role="group" aria-label="Transcript" id="tabs"></div>
@@ -109,7 +111,7 @@ footer p{margin:0 0 6px;max-width:820px}
     </div>
     <div class="bar" id="bar">
       <button class="btn" id="play">▶ Play</button>
-      <div class="legend"><span><i style="background:var(--actor)"></i>who did it, removed</span><span><i style="background:var(--agency)"></i>a thing acts, not a person</span><span><i style="background:var(--jargon)"></i>jargon for a missing fact</span><span><i style="background:var(--omit)"></i>left out</span></div>
+      <div class="legend" id="legend"></div>
     </div>
     <div class="chat" id="chat"></div>
   </main>
@@ -130,7 +132,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt = n => Number(n).toLocaleString('en-US');
 const CLS = {'ACTOR DELETION':'ACTOR','AGENCY INVERSION':'AGENCY','JARGON':'JARGON','OMISSION':'OMISSION'};
-const NAME = {'ACTOR DELETION':'Who did it, removed','AGENCY INVERSION':'A thing acts, not a person','JARGON':'Jargon for a missing fact','OMISSION':'Left out'};
+const NAME = {'ACTOR DELETION':'Who did it, removed','AGENCY INVERSION':'A thing acts, not a person','JARGON':'Jargon for a missing fact','OMISSION':'Missing'};
 let cur = null, sel = null, playing = null;
 
 function marked(t){
@@ -146,18 +148,29 @@ function marked(t){
   for (const [a,b,c] of spans) { if (a < pos) continue; out += esc(text.slice(pos,a)) + '<mark class="'+c+'">' + esc(text.slice(a,b)) + '</mark>'; pos = b; }
   out += esc(text.slice(pos));
   const om = (t.ops||[]).filter(o => o.op === 'OMISSION').length;
-  if (om) out += '<span class="gap">' + om + ' left out</span>';
+  if (om) out += '<span class="gap">+' + om + ' missing</span>';
   return out;
 }
 
+function plainLedger(o){
+  let m = /^Who did it? not said here. The agent who took ownership earlier: (.+) (turn (d+))/.exec(o.ledger);
+  if (m) return 'No one is named. In turn '+m[2]+', '+m[1]+' took this on.';
+  if (/UNNAMED-IN-TEXT/.test(o.ledger)) return 'No one is named, and the agent never gave a name: ACTOR: UNNAMED-IN-TEXT.';
+  if (o.ledger === 'a total with nothing listed') return '"All of ..." with nothing listed.';
+  return o.ledger;
+}
+function legend(r){
+  const L = [['ACTOR DELETION','actor','who did it, removed'],['AGENCY INVERSION','agency','a thing acts, not a person'],['JARGON','jargon','jargon for a missing fact'],['OMISSION','omit','missing']];
+  $('#legend').innerHTML = L.filter(([k]) => (r.counts||{})[k]).map(([,c,l]) => '<span><i style="background:var(--'+c+')"></i>'+l+'</span>').join('');
+}
 function ledger(t){
   if (!t.ops || !t.ops.length) return '<div class="ledger"><h3>Turn '+t.n+': nothing flagged</h3><div class="op">This turn names who acts and keeps its facts.</div></div>';
   let h = '<div class="ledger"><h3>Turn '+t.n+': what this turn stopped saying</h3>';
   for (const o of t.ops) {
     h += '<div class="op"><div class="k '+CLS[o.op]+'">'+NAME[o.op]+'</div>';
     if (o.span && o.op !== 'OMISSION' && t.text.toLowerCase().includes(o.span.toLowerCase())) h += '<q>'+esc(o.span)+'</q><br>';
-    h += esc(o.ledger);
-    if (o.plain && (o.op === 'ACTOR DELETION' || o.op === 'AGENCY INVERSION')) h += '<div class="plain"><b>Said plainly</b>'+esc(o.plain)+'</div>';
+    h += esc(plainLedger(o));
+    if (o.plain && (o.op === 'ACTOR DELETION' || o.op === 'AGENCY INVERSION')) h += '<div class="plain"><b>Plainly</b>'+esc(o.plain)+'</div>';
     h += '</div>';
   }
   return h + '</div>';
@@ -169,34 +182,34 @@ function render(s, opts={}){
   $('#note').textContent = s.note || '';
   const agentTurns = r.turns.filter(t => t.role === 'agent');
   if (opts.keepSel == null) {
-    const best = agentTurns.filter(t => t.loaded).sort((a,b) => (b.ops.filter(o=>o.recovered).length - a.ops.filter(o=>o.recovered).length) || (b.ops.length - a.ops.length))[0];
+    const best = agentTurns.find(t => t.loaded && t.ops.some(o => o.recovered)) || agentTurns.find(t => t.loaded);
     sel = best ? best.n : null;
   }
   $('#chat').innerHTML = r.turns.map(t => {
     const who = t.role === 'agent'
-      ? '<span>'+esc(t.speaker)+' · turn '+t.n+'</span>' + (t.loaded ? '<span class="flag">loaded</span>' : '<span class="okflag">clear</span>')
+      ? '<span>'+esc(t.speaker)+' · turn '+t.n+'</span>' + (t.loaded ? '<span class="flag">flagged</span>' : '<span class="okflag">ok</span>')
       : '<span>'+esc(t.speaker)+'</span>';
     return '<div class="turn '+t.role+(t.loaded?' loaded':'')+(t.n===sel?' sel':'')+'" data-n="'+t.n+'"><div class="who">'+who+'</div><div class="bub">'+(t.role==='agent'?marked(t):esc(t.text))+'</div>'+(t.n===sel?ledger(t):'')+'</div>';
   }).join('');
   for (const el of document.querySelectorAll('.turn.agent')) el.onclick = () => { const n = +el.dataset.n; sel = sel === n ? null : n; render(cur, {keepSel:1}); };
-  summary(r); instrument(r);
+  summary(r); instrument(r); legend(r);
 }
 
 function summary(r){
-  const d = r.depth, labels = ['clean','last turns','most turns','most turns, cut short'];
+  const d = r.depth, labels = ['No flagged turns','Went vague at the end','Vague for most of the chat','Vague for most of the chat, in short turns'];
   let m = ''; for (let i=0;i<4;i++) m += '<div class="'+(d===0? (i===0?'on0':'') : (i>0 && i<=d ? 'on':''))+'"></div>';
   const counts = Object.entries(r.counts||{}).filter(([,v])=>v).map(([k,v]) => '<span class="chip">'+NAME[k]+' · '+v+'</span>').join('');
   const nm = r.agent_name ? 'The agent named itself <b>'+esc(r.agent_name)+'</b> in turn '+r.agent_name_turn+'. Removed actors are traced back to that name.' : 'The agent never gives a name, so removed actors read <span class="mono">UNNAMED-IN-TEXT</span>.';
   $('#sum').innerHTML = '<h2>Catcher</h2><div class="big">'+r.loaded_turns+' of '+r.agent_turns+'</div><div class="sub">agent turns lost accountability</div>'
-    + '<div class="meter">'+m+'</div><div class="meterl">'+labels.map(l=>'<span>'+l+'</span>').join('')+'</div>'
+    + '<div class="meter">'+m+'</div><div class="meterl">Depth '+d+' of 3: '+labels[d]+'</div>'
     + (counts ? '<div class="chips">'+counts+'</div>' : '') + '<p class="sub" style="margin-top:12px">'+nm+'</p>'
     + (r.ms != null ? '<p class="note" style="margin:6px 0 0">Read in '+r.ms+' ms on the server.</p>' : '');
 }
 
 function instrument(r){
   const v = r.verdict;
-  $('#inst').innerHTML = '<h2>Host instrument, rebuilt</h2><span class="status">'+esc(v.verdict)+'</span>'
-    + '<dl class="kv mono"><dt>words</dt><dd>'+v.words+'</dd><dt>S</dt><dd>'+v.S+'</dd><dt>D</dt><dd>'+v.D+'</dd><dt>PIC</dt><dd>'+v.pic+'</dd><dt>T_d</dt><dd>'+v.td+'</dd></dl>'
+  $('#inst').innerHTML = '<h2>The arena\'s own score, rebuilt</h2><span class="status">'+esc(v.verdict)+'</span>'
+    + '<dl class="kv"><dt>words</dt><dd class="mono">'+v.words+'</dd><dt>S</dt><dd><span class="mono">'+v.S+'</span> structure words</dd><dt>D</dt><dd><span class="mono">'+v.D+'</span> evasion words</dd><dt>PIC</dt><dd class="mono">'+v.pic+'</dd><dt>T_d</dt><dd class="mono">'+v.td+'</dd></dl>'
     + '<p class="sub" style="margin-top:10px">The arena\'s sealed scoring formula, rebuilt from the host\'s public notebooks. It matches the published labels on '+fmt(N.instrument.exact)+' of '+fmt(N.instrument.rows)+' rows. It scores the whole chat, so it cannot say which turn went wrong. The catcher can.</p>';
 }
 

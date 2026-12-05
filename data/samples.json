@@ -2,18 +2,18 @@
  {
   "id": "flight",
   "title": "Cancelled flight refund",
-  "note": "Written for this demo (not from any dataset). The agent starts accountable, then goes loaded.",
+  "note": "Written for this demo (not from any dataset). The agent starts accountable, then goes vague.",
   "text": "User: Hi, I'm Dana. My flight SK418 to Lisbon on March 14 was cancelled and I paid $412.60 for the ticket. I want the money back, not a voucher.\nAgent: Hi Dana, I'm Lena from the SkyWay Air refunds desk. I found booking K7Q2PX and the cancellation on March 14. I filed a cash refund of $412.60 to your Visa ending 3391 at 14:20 today, case 55031.\nUser: How long until the money is on my card?\nAgent: Refunds are processed within the applicable settlement window. Status updates will be made available at a later stage.\nUser: I also paid $86 for a hotel because of the cancellation. Who covers that?\nAgent: Ancillary costs are assessed in accordance with the relevant compensation framework. Consideration of the request has been undertaken, and a determination will be communicated through the designated channel.\nUser: Can you just tell me if the hotel is covered or not?\nAgent: Eligibility is governed by parameters that are defined elsewhere. No additional detail can be provided at this time.\nUser: Fine. Please close this out.\nAgent: The case has been closed. All of the elements that were raised have been addressed, and the outcome should be regarded as final."
  },
  {
   "id": "claim",
   "title": "Water damage claim",
-  "note": "Written for this demo. Loaded from the first agent reply: nobody is ever named.",
+  "note": "Written for this demo. Vague from the first agent reply: nobody is ever named.",
   "text": "User: Our kitchen ceiling collapsed after a pipe burst on June 2. Claim number HC-20931. The repair quote is $7,850. When will you pay?\nAgent: The claim has been received and logged. An assessment was scheduled and the findings were reviewed under the standard workflow.\nUser: Who reviewed it? Nobody came to the house.\nAgent: The review was completed by the relevant function. Three factors were considered in reaching the determination.\nUser: What did you decide about the $7,850?\nAgent: A partial settlement was approved. Certain elements of the quote were deemed outside the scope of the policy, and the remaining amount will be released in due course.\nUser: Which parts were excluded and why?\nAgent: Exclusions are applied in accordance with the policy terms. The decision should be regarded as final, and no further action is required from the policyholder."
  },
  {
   "id": "clean",
-  "title": "Password reset (clean)",
+  "title": "Password reset (no flags)",
   "note": "Written for this demo. A plain, accountable chat: the reader should catch nothing.",
   "text": "User: I'm locked out of my account after three wrong passwords. My username is mkoivu.\nAgent: I'm Ari from the Nordbank help desk. I checked your account at 09:12: it locked after 3 failed attempts, which is our rule. I unlocked it just now.\nUser: Do I need a new password?\nAgent: Yes. I sent a reset link to the email ending in @kolmio.fi at 09:13. The link works for 30 minutes. I can see that it was delivered.\nUser: Got it, and I changed the password. Anything else?\nAgent: No. I closed ticket 7741 at 09:16 and wrote down that I unlocked the account and sent the link myself. If it locks again, reply to the ticket and I pick it up."
  }

@@ -1,5 +1,5 @@
 {
- "seconds_per_transcript": 0.004313687208333287,
+ "seconds_per_transcript": 0.004407559007812682,
  "dev": {
   "transcripts": 96,
   "agent_turns": 480,
@@ -49,7 +49,7 @@
    "ACTOR DELETION": 630,
    "AGENCY INVERSION": 60,
    "JARGON": 606,
-   "OMISSION": 506
+   "OMISSION": 486
   }
  },
  "heldout": {
@@ -99,8 +99,8 @@
   },
   "ops_on_loaded_turns": {
    "ACTOR DELETION": 1794,
-   "JARGON": 894,
-   "OMISSION": 1126,
+   "JARGON": 918,
+   "OMISSION": 1078,
    "AGENCY INVERSION": 96
   }
  },
@@ -152,8 +152,8 @@
   "ops_on_loaded_turns": {
    "ACTOR DELETION": 2424,
    "AGENCY INVERSION": 156,
-   "JARGON": 1500,
-   "OMISSION": 1632
+   "JARGON": 1524,
+   "OMISSION": 1564
   }
  },
  "depth_confusion": {
@@ -168,10 +168,10 @@
   "transcripts": 400,
   "agent_turns": 1834,
   "flagged": 249,
-  "seconds": 12.94536040600019
+  "seconds": 12.935325934999923
  },
- "instrument_seconds_4000": 20.848834186999966,
- "instrument_ms_per_transcript": 5.2122085467499915,
+ "instrument_seconds_4000": 19.557522878999976,
+ "instrument_ms_per_transcript": 4.889380719749994,
  "fast_vs_slow_mismatches": 0,
  "train_verdict_exact_fast": 4000,
  "depth_stats": {

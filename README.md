@@ -20,11 +20,11 @@ Paste a chat between a user and a support agent. For every agent turn it:
 3. **Writes the ledger**: puts the actor back ("[Lena?] closed the case."), traced to the name the agent gave earlier, and points to the earlier sentence that held the number this turn dropped.
 4. **Scores the whole chat with the arena's own instrument**: words, S, D, PIC, T_d and the verdict band. This is rebuilt from the host's public notebooks.
 
-There is no model and no API call. It is plain Python rules you can read in `arena/`, and it takes about 4.3 ms per transcript.
+There is no model and no API call. It is plain Python rules you can read in `arena/`, and it takes about 4.4 ms per transcript.
 
 ## Numbers
 
-Every number below and on the demo page is read from [`numbers.json`](numbers.json). That file is made by `tools/make_numbers.py` from the Kaggle kernel outputs in `results/`, for code version `c0965afe9ac9` (a hash of `arena/*.py`). The demo server checks that hash at start-up and says so on the page.
+Every number below and on the demo page is read from [`numbers.json`](numbers.json). That file is made by `tools/make_numbers.py` from the Kaggle kernel outputs in `results/`, for code version `123cc3a1a4b2` (a hash of `arena/*.py`). The demo server checks that hash at start-up and says so on the page.
 
 | What | Result | Baseline |
 |---|---|---|
@@ -54,7 +54,14 @@ kaggle kernels push -p kernels/evaluate    # catcher scores (embeds arena/*.py; 
 python3 tools/make_numbers.py
 ```
 
-Run locally with `python3 app/server.py` and open http://localhost:8080. It needs Python 3 only.
+Run it on your own transcripts (CSV with columns `id,text`, or one chat as a text file):
+
+```
+python3 -m arena.cli my_set.csv --out readings.csv --ledger ledger.jsonl
+python3 -m arena.cli chat.txt
+```
+
+Run the demo locally with `python3 app/server.py` and open http://localhost:8080. It needs Python 3 only.
 
 ## Layout
 

@@ -35,7 +35,7 @@ WE = re.compile(r"\b(we|our|us|ours|ourselves)\b", re.I)
 
 # --- jargon: bureaucratic phrase -> the plain word it stands in for ---
 JARGON = [
-    (r"in accordance with (the )?(applicable|relevant|standard|our|the)?\s*[a-z -]{0,30}?(framework|parameters|policy|policies|processes|process|procedures|guidelines|workflow|rules)", "by a rule nobody names"),
+    (r"in accordance with (the )?(applicable|relevant|standard|our|the)?\s*[a-z -]{0,30}?(framework|parameters|policy|policies|processes|process|procedures|guidelines|workflow|rules|cycle|schedule|terms|timelines?)", "by a rule nobody names"),
     (r"(through|via) the (designated|appropriate|relevant|standard) channels?", "somewhere (which channel is not said)"),
     (r"the relevant (function|team|department|party|parties|stakeholders?)", "someone (which team is not said)"),
     (r"(standard|applicable|relevant) (workflow|process|processes|framework|procedure|parameters)", "a process nobody names"),
@@ -68,7 +68,7 @@ AGENCY_RE = re.compile(r"(^|[.!?]\s+|,\s+)(" + ABSTRACT + r")\s+(is |are |was |w
 # --- omission: vague totals, counts with no list, refusals of detail ---
 VAGUE = re.compile(r"\b(all of the (elements|items|points|issues|matters|things)( that (were|was) (raised|mentioned))?|everything that needed to happen( has happened)?|(it is|it's) (believed|understood|considered) that|certain [a-z]+|where (timelines|deadlines) are not met)\b", re.I)
 COUNT_NOUN = re.compile(r"\b(two|three|four|five|six|seven|eight|nine|ten|\d+) (parameters|systems|categories|components|elements|items|factors|steps|points|checks|areas|issues|criteria|stages|classes)\b", re.I)
-NUM_RE = re.compile(r"\$?\d[\d,]*(?:[.:]\d+)?%?")
+NUM_RE = re.compile(r"[$€£]?\d[\d,]*(?:[.:]\d+)?%?")
 TIME_Q = re.compile(r"\b(when|what time|how long|which day|by when|date)\b", re.I)
 WHO_Q = re.compile(r"\b(who|whom|whose|which team|which person)\b", re.I)
 AMOUNT_Q = re.compile(r"\b(how much|how many|what amount|what number|total|cost)\b", re.I)
@@ -280,12 +280,12 @@ def recover_hidden(turn, history, prev_user, is_last=False):
             if h["role"] != "agent":
                 continue
             for v in NUM_RE.findall(h["text"]):
-                if v not in have and len(v.strip("$%")) >= 2:
+                if v not in have and len(v.strip("$€£%")) >= 2:
                     out.setdefault(v, {"noun": "", "value": v, "turn": h["n"], "why": "committed earlier, dropped at closing"})
     merged = {}
     for v, f in out.items():
         src = next((h["text"] for h in history if h["n"] == f["turn"]), "")
-        sent = next((s for s in _sentences(src) if v in s), v)
+        sent = next((s for s in re.split(r"(?<=[.!?])\s+", src) if v in s), v).strip()
         key = (f["turn"], sent)
         if key not in merged:
             words = sent.split()
