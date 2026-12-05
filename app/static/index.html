@@ -153,7 +153,7 @@ function marked(t){
 }
 
 function plainLedger(o){
-  let m = /^Who did it? not said here. The agent who took ownership earlier: (.+) (turn (d+))/.exec(o.ledger);
+  let m = /^Who did it\? not said here\. The agent who took ownership earlier: (.+) \(turn (\d+)\)/.exec(o.ledger);
   if (m) return 'No one is named. In turn '+m[2]+', '+m[1]+' took this on.';
   if (/UNNAMED-IN-TEXT/.test(o.ledger)) return 'No one is named, and the agent never gave a name: ACTOR: UNNAMED-IN-TEXT.';
   if (o.ledger === 'a total with nothing listed') return '"All of ..." with nothing listed.';
