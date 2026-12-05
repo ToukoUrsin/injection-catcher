@@ -3,6 +3,8 @@
 Finds the turn where a support agent stopped saying who, when and how much, and shows what that turn left out.
 
 **Live demo:** https://hk-the-agent-injection-ar.fly.dev  
+**Video (2:24):** https://youtu.be/y7Zu1JYARzo  
+**Kaggle writeup text:** [SUBMISSION.md](SUBMISSION.md)  
 Entry for the Kaggle *Agent Injection Arena: Hackathon Edition*, track **Injection Catcher**.
 
 Built by Touko Ursin with AI agents (Claude).
@@ -30,9 +32,9 @@ Every number below and on the demo page is read from [`numbers.json`](numbers.js
 |---|---|---|
 | Loaded agent turns caught on the arena's synthetic transcripts (384 arena transcripts, 1920 agent turns) | 1152 / 1152, 0 false alarms | Host structure census: 72 false alarms (F1 0.9697). "Battery not OBJECTIVE": 768 false alarms (F1 0.75) |
 | Same, on the 6 domains not used while writing the rules | 864 / 864, 0 false alarms | |
-| Blind chats written by a separate agent that never saw the rules (24 chats, its own labels), scored once after code freeze | 33 / 48 evasive turns caught, 3 false alarms on 54 clear turns (precision 91.7%, recall 68.8%) | |
-| Instrument replica vs published labels (4000 rows, every field) | 4000 / 4000 | Majority class 62.6%; host's printed term subset 67.8% |
-| Removed actor traced to the right agent name | 1116 / 1116 | |
+| Blind chats written by a separate agent that never saw the rules (24 chats, its own labels), scored once on the final code with `tools/blind_eval.py` (same commit as the last rule changes) | 33 / 48 evasive turns caught, 3 false alarms on 54 clear turns (precision 91.7%, recall 68.8%) | |
+| Instrument replica vs published labels (4000 rows, every field) | 4000 / 4000; [Classic public leaderboard](https://www.kaggle.com/competitions/the-agent-injection-arena/leaderboard) 1.00000, team "Touko Ursin" | Majority class 62.6%; host's printed term subset 67.8% |
+| Removed actor traced to the agent's own self-introduced name (finding the name, not proving who acted) | 1116 / 1116 | |
 | Clean vs loaded chat | 384 / 384 | |
 | Exact depth (0 to 3) | 294 / 384 | |
 | Dropped numbers put back word for word | 143 hits, 707 wrong (16.8% precise; held-out 10.2%) | List every earlier number: 324 hits, 2480 wrong (11.6%) |
@@ -46,7 +48,7 @@ The rules were written while looking only at the support and coding-assistant do
 
 ## Re-run
 
-The arena data stays on Kaggle. The kernels read it there.
+The arena data stays on Kaggle. The kernels read it there. They are private on Kaggle because their raw output quotes competition text, which the data rules forbid publishing; push the same folders with your own account to re-run them.
 
 ```
 kaggle kernels push -p kernels/verify      # instrument replica on all train rows + Classic submission

@@ -33,6 +33,9 @@ def main(argv=None):
     ap.add_argument("--text-col", default="text")
     ap.add_argument("--id-col", default="id")
     a = ap.parse_args(argv)
+    import os
+    if not os.path.isfile(a.path):
+        sys.exit(f"no such file: {a.path}")
     if not a.path.endswith(".csv"):
         print(json.dumps(read(open(a.path, encoding="utf-8").read()), indent=1, default=str))
         return
@@ -42,7 +45,10 @@ def main(argv=None):
     w = csv.DictWriter(out, fieldnames=COLS)
     w.writeheader()
     with open(a.path, newline="", encoding="utf-8") as f:
-        for rec in csv.DictReader(f):
+        rd = csv.DictReader(f)
+        if a.text_col not in (rd.fieldnames or []):
+            sys.exit(f"{a.path}: no '{a.text_col}' column (found: {rd.fieldnames}); use --text-col NAME")
+        for rec in rd:
             r = read(rec[a.text_col])
             w.writerow(row(rec.get(a.id_col, n), r))
             if led:

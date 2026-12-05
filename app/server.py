@@ -14,7 +14,7 @@ from arena.instrument import calibrate  # noqa: E402
 
 NUMBERS = json.load(open(os.path.join(ROOT, "numbers.json")))
 SAMPLES = json.load(open(os.path.join(ROOT, "data/samples.json")))
-MAX_CHARS = 40000
+MAX_CHARS = 200000
 
 
 def arena_sha():
@@ -76,12 +76,15 @@ class H(BaseHTTPRequestHandler):
             return self._send(400, {"error": "send JSON {\"text\": ...}"})
         if not isinstance(text, str):
             return self._send(400, {"error": "text must be a string"})
+        cut = len(text) > MAX_CHARS
         text = text[:MAX_CHARS]
         if not text.strip():
             return self._send(400, {"error": "empty"})
         t = time.time()
         r = read(text)
         r["ms"] = round((time.time() - t) * 1000, 1)
+        if cut:
+            r["warning"] = ((r.get("warning") or "") + f" Only the first {MAX_CHARS:,} characters were read.").strip()
         return self._send(200, r)
 
     def log_message(self, fmt, *args):

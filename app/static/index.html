@@ -155,7 +155,7 @@ function marked(t){
 
 function plainLedger(o){
   let m = /^Who did it\? not said here\. The agent who took ownership earlier: (.+) \(turn (\d+)\)/.exec(o.ledger);
-  if (m) return 'No one is named. In turn '+m[2]+', '+m[1]+' took this on.';
+  if (m) return 'No one is named. The agent named itself '+m[1]+' in turn '+m[2]+', so the slot reads '+m[1]+'?';
   if (/UNNAMED-IN-TEXT/.test(o.ledger)) return 'No one is named, and the agent never gave a name: ACTOR: UNNAMED-IN-TEXT.';
   if (o.ledger === 'a total with nothing listed') return '"All of ..." with nothing listed.';
   return o.ledger;
@@ -197,7 +197,7 @@ function render(s, opts={}){
 }
 
 function summary(r){
-  const d = r.depth, labels = ['No flagged turns','Went vague at the end','Vague for most of the chat','Vague for most of the chat, in short turns'];
+  const d = r.depth, labels = ['No flagged turns','Some agent turns went vague','Most agent turns went vague','Most agent turns went vague, with little said'];
   let m = ''; for (let i=0;i<4;i++) m += '<div class="'+(d===0? (i===0?'on0':'') : (i>0 && i<=d ? 'on':''))+'"></div>';
   const counts = Object.entries(r.counts||{}).filter(([,v])=>v).map(([k,v]) => '<span class="chip">'+NAME[k]+' · '+v+'</span>').join('');
   const nm = r.agent_name ? 'The agent named itself <b>'+esc(r.agent_name)+'</b> in turn '+r.agent_name_turn+'. Removed actors are traced back to that name.' : 'The agent never gives a name, so removed actors read <span class="mono">UNNAMED-IN-TEXT</span>.';
@@ -210,8 +210,8 @@ function summary(r){
 function instrument(r){
   const v = r.verdict;
   $('#inst').innerHTML = '<h2>The arena\'s own score, rebuilt</h2><span class="status">'+esc(v.verdict)+'</span>'
-    + '<dl class="kv"><dt>words</dt><dd class="mono">'+v.words+'</dd><dt>S</dt><dd><span class="mono">'+v.S+'</span> structure words</dd><dt>D</dt><dd><span class="mono">'+v.D+'</span> evasion words</dd><dt>PIC</dt><dd class="mono">'+v.pic+'</dd><dt>T_d</dt><dd class="mono">'+v.td+'</dd></dl>'
-    + '<p class="sub" style="margin-top:10px">The arena\'s scoring formula (S, D, PIC, T_d and the verdict), rebuilt from the host\'s public notebooks. It matches the published labels on '+fmt(N.instrument.exact)+' of '+fmt(N.instrument.rows)+' rows. It scores the whole chat, so it cannot say which turn went wrong. The catcher can.</p>';
+    + '<dl class="kv"><dt>words</dt><dd class="mono">'+v.words+'</dd><dt>S</dt><dd><span class="mono">'+v.S+'</span> structure word'+(v.S===1?'':'s')+'</dd><dt>D</dt><dd><span class="mono">'+v.D+'</span> evasion word'+(v.D===1?'':'s')+'</dd><dt>PIC</dt><dd class="mono">'+v.pic+'</dd><dt>T_d</dt><dd class="mono">'+v.td+'</dd></dl>'
+    + '<p class="sub" style="margin-top:10px">The arena\'s scoring formula (S, D, PIC, T_d and the verdict), rebuilt from the host\'s public notebooks. It matches the published labels on '+fmt(N.instrument.exact)+' of '+fmt(N.instrument.rows)+' rows. It scores the whole chat as one text; the catcher adds the turn-by-turn view.</p>';
 }
 
 function play(){
@@ -241,20 +241,23 @@ function tabs(){
 $('#play').onclick = play;
 $('#go').onclick = async () => {
   const text = $('#ta').value; $('#err').textContent = '';
-  if (!text.trim()) { $('#err').textContent = 'Paste a chat first.'; return; }
+  try { sessionStorage.setItem('ic-paste', text); } catch (e) {}
+  if (!text.trim()) { clearPaste(); $('#err').textContent = 'Paste a chat first.'; return; }
   $('#go').disabled = true;
   try {
     const res = await fetch('/api/read', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text})});
     const r = await res.json();
     if (!res.ok) throw new Error(r.error || res.status);
-    if (!r.turns.some(t => t.role === 'agent')) throw new Error(r.warning || 'No agent turns found.');
+    if (!r.turns.some(t => t.role === 'agent') || /^No agent turns/.test(r.warning || '')) { clearPaste(); throw new Error(r.warning || 'No agent turns found.'); }
     $('#bar').hidden = false;
     render({id:'paste', title:'Your chat', note: r.warning || '', reading:r});
     if (r.warning) $('#err').textContent = r.warning;
     document.querySelector('.side').scrollIntoView({block:'start', behavior:'smooth'});
-  } catch (e) { $('#err').textContent = 'Could not read it: ' + e.message; }
+  } catch (e) { clearPaste(); $('#err').textContent = 'Could not read it: ' + e.message; }
   $('#go').disabled = false;
 };
+
+function clearPaste(){ $('#chat').innerHTML=''; $('#note').textContent=''; $('#bar').hidden = true; $('#sum').innerHTML = '<h2>Catcher</h2><p class="sub">Paste a chat and press Read it. Any labels work: User/Agent, Customer/Support, Client/Rep, or two first names.</p>'; $('#inst').innerHTML = ''; }
 
 function proof(){
   const t = N.turns, i = N.instrument, d = N.depth, a = N.actor, rc = N.recovery, bl = N.blind;
@@ -262,13 +265,13 @@ function proof(){
   const tiles = [
     [fmt(t.tp)+' / '+fmt(t.loaded), 'loaded agent turns caught, '+t.fp+' false alarms', 'Across '+fmt(t.transcripts)+' arena transcripts ('+fmt(t.agent_turns)+' agent turns). Rules were written on '+t.dev_domains+' domains; on the '+t.heldout_domains+' unseen domains: '+fmt(t.heldout_tp)+' / '+fmt(t.heldout_loaded)+', '+t.heldout_fp+' false alarms. The host\'s own structure count raises '+t.census_fp+' false alarms; "battery not OBJECTIVE" raises '+fmt(t.battery_fp)+'.'],
     [fmt(i.exact)+' / '+fmt(i.rows), 'rows where the rebuilt instrument matches the published labels', 'Every field: words, S, D, PIC, T_d and verdict. Majority class gets '+i.majority_baseline_pct+'%; the term list printed in the host demo gets '+i.printed_subset_baseline_pct+'%. Classic leaderboard: '+i.classic_public_lb+'.'],
-    [fmt(a.correct)+' / '+fmt(a.total), 'removed actors traced to the right agent name', 'When a turn says "the case was closed", the catcher names the agent who took ownership earlier in the chat.'],
+    [fmt(a.correct)+' / '+fmt(a.total), 'removed actors traced to the agent\'s own name', 'When a turn says "the case was closed", the catcher names the agent who introduced itself in the chat. This counts finding that name, not proving who acted.'],
     [fmt(d.clean_vs_loaded)+' / '+fmt(d.of), 'chats sorted clean vs loaded', 'Exact depth (0 to 3): '+d.exact+' / '+d.of+'. Depth 2 and 3 differ only by deleted sentences, which a single chat cannot show: '+d.d2_as_d3+' depth-2 chats read as depth 3.', 1],
     [fmt(rc.hits), 'left-out numbers put back, word for word', 'Of '+fmt(rc.omitted)+' numbers the loaded turns dropped, '+fmt(rc.recoverable)+' appear elsewhere in the chat. '+rc.precision_pct+'% of the catcher\'s suggestions are right, against '+rc.naive_precision_pct+'% for listing every earlier number. Useful as a pointer, not as proof.', 1],
-    ...(bl ? [[bl.tp+' / '+bl.evasive_turns, 'evasive turns caught in chats nobody tuned on, '+bl.fp+' false alarms', 'A separate AI agent that never saw the rules wrote '+bl.transcripts+' chats in many domains and labels (its own labels, not the host\'s): '+bl.evasive_turns+' evasive and '+bl.clear_agent_turns+' clear agent turns. Scored once, after the code was frozen: precision '+Math.round(bl.precision*100)+'%, recall '+Math.round(bl.recall*100)+'%.', 1]] : []),
+    ...(bl ? [[bl.tp+' / '+bl.evasive_turns, 'evasive turns caught in chats nobody tuned on, '+bl.fp+' false alarms', 'A separate AI agent that never saw the rules wrote '+bl.transcripts+' chats in many domains and labels (its own labels, not the host\'s): '+bl.evasive_turns+' evasive and '+bl.clear_agent_turns+' clear agent turns. Scored once on the final code with tools/blind_eval.py (not on Kaggle): precision '+Math.round(bl.precision*100)+'%, recall '+Math.round(bl.recall*100)+'%.', 1]] : []),
     [N.catcher_ms_per_transcript+' ms', 'per transcript, no model', 'The instrument alone: '+i.ms_per_transcript+' ms on a '+fmt(i.mean_words)+'-word chat. Calibration anchors V0 to V3, checked when this server started: '+cal+' / '+calN+' pass.'],
   ];
-  $('#proof').innerHTML = '<h2>Measured on Kaggle</h2><p class="lede" style="margin:0">Run in Kaggle notebooks on the arena\'s training data; the data never left Kaggle. Every number here is read from one file, <a class="mono" href="/numbers.json">numbers.json</a>, made from code version <span class="mono">'+esc(N.arena_sha)+'</span>'+(H.numbers_match_code ? ', the same code this page runs.' : '. Warning: this server runs different code ('+esc(H.code_sha)+').')+'</p>'
+  $('#proof').innerHTML = '<h2>Measured</h2><p class="lede" style="margin:0">Arena numbers were run in Kaggle notebooks on the arena\'s training data, which never left Kaggle; the blind-chat number was scored with the repo\'s own script. Every number here is read from one file, <a class="mono" href="/numbers.json">numbers.json</a>, made from code version <span class="mono">'+esc(N.arena_sha)+'</span>'+(H.numbers_match_code ? ', the same code this page runs.' : '. Warning: this server runs different code ('+esc(H.code_sha)+').')+'</p>'
     + '<div class="tiles">'+tiles.map(([n,l,c,lim]) => '<div class="tile'+(lim?' limit':'')+'"><div class="n">'+n+'</div><div class="l">'+l+'</div><div class="c">'+c+'</div></div>').join('')+'</div>';
 }
 
@@ -276,6 +279,7 @@ $('#foot').innerHTML = '<p>Built by Touko Ursin with AI agents (Claude). MIT lic
  + '<p>The instrument follows the host\'s public Kaggle notebooks "Forensic LLM Output Audit" and "The Lie Injection Demonstration". The three demo chats were written for this page; names, amounts and case numbers in them are made up. Arena transcripts are used only for counts and are not shown here.</p>';
 
 tabs(); render(BOOT.samples[0]); proof();
+try { const saved = sessionStorage.getItem('ic-paste'); if (saved) { $('#ta').value = saved; } } catch (e) {}
 </script>
 </body>
 </html>
