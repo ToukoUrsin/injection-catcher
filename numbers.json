@@ -1,5 +1,5 @@
 {
- "arena_sha": "123cc3a1a4b2",
+ "arena_sha": "7d9afd97478c",
  "instrument": {
   "rows": 4000,
   "exact": 4000,
@@ -13,7 +13,7 @@
   ],
   "majority_baseline_pct": 62.6,
   "printed_subset_baseline_pct": 67.8,
-  "ms_per_transcript": 4.9,
+  "ms_per_transcript": 5.1,
   "mean_words": 1836,
   "classic_public_lb": "1.00000"
  },
@@ -49,27 +49,40 @@
  "recovery": {
   "omitted": 3207,
   "recoverable": 493,
-  "hits": 167,
-  "wrong": 719,
-  "precision_pct": 18.8,
+  "hits": 143,
+  "wrong": 707,
+  "precision_pct": 16.8,
   "naive_hits": 324,
   "naive_wrong": 2480,
   "naive_precision_pct": 11.6,
-  "dev_hits": 103,
+  "dev_hits": 79,
   "dev_wrong": 145,
   "heldout_hits": 64,
-  "heldout_wrong": 574
+  "heldout_wrong": 562
  },
  "ops": {
-  "ACTOR DELETION": 2424,
+  "ACTOR DELETION": 2388,
   "AGENCY INVERSION": 156,
   "JARGON": 1524,
-  "OMISSION": 1564
+  "OMISSION": 1528
  },
- "catcher_ms_per_transcript": 4.4,
+ "catcher_ms_per_transcript": 4.7,
  "real": {
   "transcripts": 400,
-  "agent_turns": 1834,
-  "flagged": 249
+  "agent_turns": 2405,
+  "flagged": 601
+ },
+ "blind": {
+  "transcripts": 24,
+  "roles_parsed_right": 24,
+  "evasive_turns": 48,
+  "clear_agent_turns": 54,
+  "tp": 33,
+  "fp": 3,
+  "fn": 15,
+  "tn": 51,
+  "precision": 0.917,
+  "recall": 0.688,
+  "f1": 0.786
  }
 }

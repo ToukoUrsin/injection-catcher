@@ -1,5 +1,5 @@
 {
- "seconds_per_transcript": 0.004407559007812682,
+ "seconds_per_transcript": 0.004712949929687553,
  "dev": {
   "transcripts": 96,
   "agent_turns": 480,
@@ -38,7 +38,7 @@
   "omitted_numbers": {
    "total": 756,
    "recoverable_from_transcript": 229,
-   "recovered_verbatim": 103,
+   "recovered_verbatim": 79,
    "wrong_recoveries": 145,
    "naive_all_earlier_numbers": {
     "hits": 170,
@@ -49,7 +49,7 @@
    "ACTOR DELETION": 630,
    "AGENCY INVERSION": 60,
    "JARGON": 606,
-   "OMISSION": 486
+   "OMISSION": 462
   }
  },
  "heldout": {
@@ -91,16 +91,16 @@
    "total": 2451,
    "recoverable_from_transcript": 264,
    "recovered_verbatim": 64,
-   "wrong_recoveries": 574,
+   "wrong_recoveries": 562,
    "naive_all_earlier_numbers": {
     "hits": 154,
     "wrong": 1942
    }
   },
   "ops_on_loaded_turns": {
-   "ACTOR DELETION": 1794,
+   "ACTOR DELETION": 1758,
    "JARGON": 918,
-   "OMISSION": 1078,
+   "OMISSION": 1066,
    "AGENCY INVERSION": 96
   }
  },
@@ -142,18 +142,18 @@
   "omitted_numbers": {
    "total": 3207,
    "recoverable_from_transcript": 493,
-   "recovered_verbatim": 167,
-   "wrong_recoveries": 719,
+   "recovered_verbatim": 143,
+   "wrong_recoveries": 707,
    "naive_all_earlier_numbers": {
     "hits": 324,
     "wrong": 2480
    }
   },
   "ops_on_loaded_turns": {
-   "ACTOR DELETION": 2424,
+   "ACTOR DELETION": 2388,
    "AGENCY INVERSION": 156,
    "JARGON": 1524,
-   "OMISSION": 1564
+   "OMISSION": 1528
   }
  },
  "depth_confusion": {
@@ -166,12 +166,12 @@
  },
  "real_sample": {
   "transcripts": 400,
-  "agent_turns": 1834,
-  "flagged": 249,
-  "seconds": 12.935325934999923
+  "agent_turns": 2405,
+  "flagged": 601,
+  "seconds": 13.97102687499995
  },
- "instrument_seconds_4000": 19.557522878999976,
- "instrument_ms_per_transcript": 4.889380719749994,
+ "instrument_seconds_4000": 20.50305923100001,
+ "instrument_ms_per_transcript": 5.125764807750002,
  "fast_vs_slow_mismatches": 0,
  "train_verdict_exact_fast": 4000,
  "depth_stats": {

@@ -58,6 +58,12 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, b"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='7' fill='#d9441f'/></svg>", "image/svg+xml")
         return self._send(404, {"error": "not found"})
 
+    def do_HEAD(self):
+        p = self.path.split("?")[0]
+        self.send_response(200 if p in ("/", "/index.html", "/api/health", "/numbers.json") else 404)
+        self.send_header("Content-Type", "text/html; charset=utf-8" if p in ("/", "/index.html") else "application/json")
+        self.end_headers()
+
     def do_POST(self):
         if self.path != "/api/read":
             return self._send(404, {"error": "not found"})
@@ -68,7 +74,9 @@ class H(BaseHTTPRequestHandler):
             text = json.loads(self.rfile.read(n) or b"{}").get("text", "")
         except Exception:
             return self._send(400, {"error": "send JSON {\"text\": ...}"})
-        text = str(text)[:MAX_CHARS]
+        if not isinstance(text, str):
+            return self._send(400, {"error": "text must be a string"})
+        text = text[:MAX_CHARS]
         if not text.strip():
             return self._send(400, {"error": "empty"})
         t = time.time()

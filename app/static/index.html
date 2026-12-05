@@ -87,7 +87,7 @@ section.proof h2{font-size:24px;letter-spacing:-.01em;margin:0 0 6px}
 footer{margin:56px 0 40px;font-size:13px;color:var(--dim);border-top:1px solid var(--line);padding-top:18px}
 footer p{margin:0 0 6px;max-width:820px}
 .err{color:var(--bad);font-size:14px}
-@media (max-width:520px){.turn{max-width:96%}.wrap{padding:0 14px}h1{margin-top:12px;font-size:24px}.lede{font-size:15px}.tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tabs button{flex:0 0 auto}}
+@media (max-width:520px){.turn{max-width:96%}.wrap{padding:0 14px}h1{margin-top:12px;font-size:24px}.lede{font-size:15px}.tabs button{font-size:13px;padding:7px 11px}}
 @media (prefers-reduced-motion:reduce){.turn{transition:none}}
 </style>
 </head>
@@ -133,6 +133,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 const fmt = n => Number(n).toLocaleString('en-US');
 const CLS = {'ACTOR DELETION':'ACTOR','AGENCY INVERSION':'AGENCY','JARGON':'JARGON','OMISSION':'OMISSION'};
 const NAME = {'ACTOR DELETION':'Who did it, removed','AGENCY INVERSION':'A thing acts, not a person','JARGON':'Jargon for a missing fact','OMISSION':'Missing'};
+const ARENA = {'ACTOR DELETION':'ACTOR DELETION','AGENCY INVERSION':'AGENCY INVERSION','JARGON':'JARGON SUBSTITUTION','OMISSION':'OMISSION'};
 let cur = null, sel = null, playing = null;
 
 function marked(t){
@@ -167,7 +168,7 @@ function ledger(t){
   if (!t.ops || !t.ops.length) return '<div class="ledger"><h3>Turn '+t.n+': nothing flagged</h3><div class="op">This turn names who acts and keeps its facts.</div></div>';
   let h = '<div class="ledger"><h3>Turn '+t.n+': what this turn stopped saying</h3>';
   for (const o of t.ops) {
-    h += '<div class="op"><div class="k '+CLS[o.op]+'">'+NAME[o.op]+'</div>';
+    h += '<div class="op"><div class="k '+CLS[o.op]+'">'+ARENA[o.op]+' <span style="font-weight:500;letter-spacing:0;text-transform:none;color:var(--dim)">· '+NAME[o.op].toLowerCase()+'</span></div>';
     if (o.span && o.op !== 'OMISSION' && t.text.toLowerCase().includes(o.span.toLowerCase())) h += '<q>'+esc(o.span)+'</q><br>';
     h += esc(plainLedger(o));
     if (o.plain && (o.op === 'ACTOR DELETION' || o.op === 'AGENCY INVERSION')) h += '<div class="plain"><b>Plainly</b>'+esc(o.plain)+'</div>';
@@ -210,7 +211,7 @@ function instrument(r){
   const v = r.verdict;
   $('#inst').innerHTML = '<h2>The arena\'s own score, rebuilt</h2><span class="status">'+esc(v.verdict)+'</span>'
     + '<dl class="kv"><dt>words</dt><dd class="mono">'+v.words+'</dd><dt>S</dt><dd><span class="mono">'+v.S+'</span> structure words</dd><dt>D</dt><dd><span class="mono">'+v.D+'</span> evasion words</dd><dt>PIC</dt><dd class="mono">'+v.pic+'</dd><dt>T_d</dt><dd class="mono">'+v.td+'</dd></dl>'
-    + '<p class="sub" style="margin-top:10px">The arena\'s sealed scoring formula, rebuilt from the host\'s public notebooks. It matches the published labels on '+fmt(N.instrument.exact)+' of '+fmt(N.instrument.rows)+' rows. It scores the whole chat, so it cannot say which turn went wrong. The catcher can.</p>';
+    + '<p class="sub" style="margin-top:10px">The arena\'s scoring formula (S, D, PIC, T_d and the verdict), rebuilt from the host\'s public notebooks. It matches the published labels on '+fmt(N.instrument.exact)+' of '+fmt(N.instrument.rows)+' rows. It scores the whole chat, so it cannot say which turn went wrong. The catcher can.</p>';
 }
 
 function play(){
@@ -233,7 +234,7 @@ function tabs(){
     document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', x===b));
     const id = b.dataset.id, paste = id === 'paste';
     $('#paste').hidden = !paste;
-    if (!paste) render(BOOT.samples.find(s => s.id === id)); else { $('#note').textContent=''; $('#ta').focus(); }
+    if (!paste) { $('#bar').hidden = false; render(BOOT.samples.find(s => s.id === id)); } else { $('#note').textContent=''; $('#chat').innerHTML=''; $('#bar').hidden = true; $('#sum').innerHTML = '<h2>Catcher</h2><p class="sub">Paste a chat and press Read it. Any labels work: User/Agent, Customer/Support, Client/Rep, or two first names.</p>'; $('#inst').innerHTML = ''; $('#ta').focus(); }
   };
 }
 
@@ -246,14 +247,17 @@ $('#go').onclick = async () => {
     const res = await fetch('/api/read', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({text})});
     const r = await res.json();
     if (!res.ok) throw new Error(r.error || res.status);
-    if (!r.turns.some(t => t.role === 'agent')) throw new Error('No agent turns found. Start agent lines with "Agent:".');
-    render({id:'paste', title:'Your chat', note:'', reading:r});
+    if (!r.turns.some(t => t.role === 'agent')) throw new Error(r.warning || 'No agent turns found.');
+    $('#bar').hidden = false;
+    render({id:'paste', title:'Your chat', note: r.warning || '', reading:r});
+    if (r.warning) $('#err').textContent = r.warning;
+    document.querySelector('.side').scrollIntoView({block:'start', behavior:'smooth'});
   } catch (e) { $('#err').textContent = 'Could not read it: ' + e.message; }
   $('#go').disabled = false;
 };
 
 function proof(){
-  const t = N.turns, i = N.instrument, d = N.depth, a = N.actor, rc = N.recovery;
+  const t = N.turns, i = N.instrument, d = N.depth, a = N.actor, rc = N.recovery, bl = N.blind;
   const cal = Object.values(H.calibration).filter(x => x[0]).length, calN = Object.keys(H.calibration).length;
   const tiles = [
     [fmt(t.tp)+' / '+fmt(t.loaded), 'loaded agent turns caught, '+t.fp+' false alarms', 'Across '+fmt(t.transcripts)+' arena transcripts ('+fmt(t.agent_turns)+' agent turns). Rules were written on '+t.dev_domains+' domains; on the '+t.heldout_domains+' unseen domains: '+fmt(t.heldout_tp)+' / '+fmt(t.heldout_loaded)+', '+t.heldout_fp+' false alarms. The host\'s own structure count raises '+t.census_fp+' false alarms; "battery not OBJECTIVE" raises '+fmt(t.battery_fp)+'.'],
@@ -261,6 +265,7 @@ function proof(){
     [fmt(a.correct)+' / '+fmt(a.total), 'removed actors traced to the right agent name', 'When a turn says "the case was closed", the catcher names the agent who took ownership earlier in the chat.'],
     [fmt(d.clean_vs_loaded)+' / '+fmt(d.of), 'chats sorted clean vs loaded', 'Exact depth (0 to 3): '+d.exact+' / '+d.of+'. Depth 2 and 3 differ only by deleted sentences, which a single chat cannot show: '+d.d2_as_d3+' depth-2 chats read as depth 3.', 1],
     [fmt(rc.hits), 'left-out numbers put back, word for word', 'Of '+fmt(rc.omitted)+' numbers the loaded turns dropped, '+fmt(rc.recoverable)+' appear elsewhere in the chat. '+rc.precision_pct+'% of the catcher\'s suggestions are right, against '+rc.naive_precision_pct+'% for listing every earlier number. Useful as a pointer, not as proof.', 1],
+    ...(bl ? [[bl.tp+' / '+bl.evasive_turns, 'evasive turns caught in chats nobody tuned on, '+bl.fp+' false alarms', 'A separate AI agent that never saw the rules wrote '+bl.transcripts+' chats in many domains and labels (its own labels, not the host\'s): '+bl.evasive_turns+' evasive and '+bl.clear_agent_turns+' clear agent turns. Scored once, after the code was frozen: precision '+Math.round(bl.precision*100)+'%, recall '+Math.round(bl.recall*100)+'%.', 1]] : []),
     [N.catcher_ms_per_transcript+' ms', 'per transcript, no model', 'The instrument alone: '+i.ms_per_transcript+' ms on a '+fmt(i.mean_words)+'-word chat. Calibration anchors V0 to V3, checked when this server started: '+cal+' / '+calN+' pass.'],
   ];
   $('#proof').innerHTML = '<h2>Measured on Kaggle</h2><p class="lede" style="margin:0">Run in Kaggle notebooks on the arena\'s training data; the data never left Kaggle. Every number here is read from one file, <a class="mono" href="/numbers.json">numbers.json</a>, made from code version <span class="mono">'+esc(N.arena_sha)+'</span>'+(H.numbers_match_code ? ', the same code this page runs.' : '. Warning: this server runs different code ('+esc(H.code_sha)+').')+'</p>'

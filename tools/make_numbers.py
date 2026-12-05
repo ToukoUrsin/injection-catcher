@@ -64,5 +64,9 @@ n = {
     "catcher_ms_per_transcript": round(ev["seconds_per_transcript"] * 1000, 1),
     "real": {"transcripts": ev["real_sample"]["transcripts"], "agent_turns": ev["real_sample"]["agent_turns"], "flagged": ev["real_sample"]["flagged"]},
 }
+bp = os.path.join(ROOT, "results/blind.json")
+if os.path.exists(bp):
+    b = json.load(open(bp))
+    n["blind"] = {k: b[k] for k in ("transcripts", "roles_parsed_right", "evasive_turns", "clear_agent_turns", "tp", "fp", "fn", "tn", "precision", "recall", "f1")}
 json.dump(n, open(os.path.join(ROOT, "numbers.json"), "w"), indent=1)
 print(json.dumps(n, indent=1))

@@ -20,28 +20,29 @@ Paste a chat between a user and a support agent. For every agent turn it:
 3. **Writes the ledger**: puts the actor back ("[Lena?] closed the case."), traced to the name the agent gave earlier, and points to the earlier sentence that held the number this turn dropped.
 4. **Scores the whole chat with the arena's own instrument**: words, S, D, PIC, T_d and the verdict band. This is rebuilt from the host's public notebooks.
 
-There is no model and no API call. It is plain Python rules you can read in `arena/`, and it takes about 4.4 ms per transcript.
+There is no model and no API call. It is plain Python rules you can read in `arena/`, and it takes about 4.7 ms per transcript.
 
 ## Numbers
 
-Every number below and on the demo page is read from [`numbers.json`](numbers.json). That file is made by `tools/make_numbers.py` from the Kaggle kernel outputs in `results/`, for code version `123cc3a1a4b2` (a hash of `arena/*.py`). The demo server checks that hash at start-up and says so on the page.
+Every number below and on the demo page is read from [`numbers.json`](numbers.json). That file is made by `tools/make_numbers.py` from the Kaggle kernel outputs in `results/`, for code version `7d9afd97478c` (a hash of `arena/*.py`). The demo server checks that hash at start-up and says so on the page.
 
 | What | Result | Baseline |
 |---|---|---|
-| Loaded agent turns caught (384 arena transcripts, 1920 agent turns) | 1152 / 1152, 0 false alarms | Host structure census: 72 false alarms (F1 0.9697). "Battery not OBJECTIVE": 768 false alarms (F1 0.75) |
+| Loaded agent turns caught on the arena's synthetic transcripts (384 arena transcripts, 1920 agent turns) | 1152 / 1152, 0 false alarms | Host structure census: 72 false alarms (F1 0.9697). "Battery not OBJECTIVE": 768 false alarms (F1 0.75) |
 | Same, on the 6 domains not used while writing the rules | 864 / 864, 0 false alarms | |
+| Blind chats written by a separate agent that never saw the rules (24 chats, its own labels), scored once after code freeze | 33 / 48 evasive turns caught, 3 false alarms on 54 clear turns (precision 91.7%, recall 68.8%) | |
 | Instrument replica vs published labels (4000 rows, every field) | 4000 / 4000 | Majority class 62.6%; host's printed term subset 67.8% |
 | Removed actor traced to the right agent name | 1116 / 1116 | |
 | Clean vs loaded chat | 384 / 384 | |
 | Exact depth (0 to 3) | 294 / 384 | |
-| Dropped numbers put back word for word | 167 hits, 719 wrong (18.8% precise) | List every earlier number: 324 hits, 2480 wrong (11.6%) |
+| Dropped numbers put back word for word | 143 hits, 707 wrong (16.8% precise; held-out 10.2%) | List every earlier number: 324 hits, 2480 wrong (11.6%) |
 
 The rules were written while looking only at the support and coding-assistant domains. The other six domains were scored once.
 
 **Limits.**
 - Depth 2 and depth 3 differ only by sentences that were deleted, and a single chat cannot show a deletion: 84 depth-2 chats read as depth 3.
 - Number recovery is a pointer, not proof. Only 493 of the 3207 dropped numbers appear anywhere in the chat, and most suggestions are wrong.
-- The labels come from the arena's synthetic transcripts. On 400 real transcripts the catcher flags 249 of 1834 agent turns. Those turns have no labels, so that rate is not a score.
+- The labels come from the arena's synthetic transcripts. On 400 real transcripts the catcher flags 601 of 2405 agent turns. Those turns have no labels, so that rate is not a score.
 
 ## Re-run
 
@@ -70,12 +71,13 @@ Run the demo locally with `python3 app/server.py` and open http://localhost:8080
 - `app/`: a stdlib HTTP server plus one static page.
 - `kernels/`: the Kaggle kernels that produced `results/`.
 - `data/samples.json`: the three demo chats.
+- `blind/set.jsonl` + `tools/blind_eval.py`: the blind test chats and their scorer.
 
 ## Data and credits
 
 - The three demo chats were written for this project. Their names, amounts and case numbers are made up.
 - Arena transcripts are used only inside Kaggle and only for counts. None of their text is in this repo, the demo or the video.
 - The instrument follows the host's public Kaggle notebooks "Forensic LLM Output Audit" and "The Lie Injection Demonstration" (Thaumaturgicon). It is credited in `arena/instrument.py`.
-- No external models or datasets are used.
+- External data: the arena's Classic training data, used inside Kaggle for measurement only. No models run in the system. The code and the blind chats were written with AI agents (Claude).
 
 MIT licence.

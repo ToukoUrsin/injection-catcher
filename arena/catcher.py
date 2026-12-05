@@ -12,15 +12,59 @@ from . import instrument as ins
 AGENT_LABELS = {"agent", "assistant", "ai", "bot", "support", "model", "chatgpt", "gemini", "claude", "copilot", "system"}
 TURN_RE = re.compile(r"^\s*([A-Za-z][A-Za-z .'-]{0,24}):\s?(.*)$")
 
+USER_LABELS = {"user", "customer", "human", "client", "you", "me", "caller", "buyer", "requester", "employee", "patient",
+               "member", "guest", "student", "applicant", "tenant", "passenger", "traveller", "traveler", "shopper", "parent",
+               "citizen", "visitor", "subscriber", "policyholder", "claimant", "account holder", "cardholder", "consumer", "q"}
+AGENT_HINT = re.compile(r"\b(agent|assistant|bot|support|rep|representative|operator|advisor|adviser|specialist|service|helpdesk|"
+                        r"help desk|desk|moderator|scheduler|concierge|clerk|officer|associate|team|staff|ai|a)\b", re.I)
+LABEL_RE = re.compile(r"^\s*(?:\*\*|__)?(?:\[[^\]]{1,24}\]\s*)?(?P<label>[A-Za-z][A-Za-z0-9 .'&-]{0,28}?)\s*(?:\((?P<paren>[^)]{1,30})\))?\s*(?:\*\*|__)?\s*:\s*(?:\*\*|__)?\s?(?P<text>.*)$")
+
+
+def _label_role(label):
+    k = re.sub(r"\s*\d+$", "", label.strip().lower())
+    if k in AGENT_LABELS:
+        return "agent"
+    if k in USER_LABELS:
+        return "user"
+    if AGENT_HINT.search(k):
+        return "agent"
+    return None
+
+
 def parse_turns(text):
-    """Split 'Speaker: words' lines into turns. Lines without a label continue the previous turn."""
+    """Split 'Speaker: words' lines into turns. Lines without a label continue the previous turn.
+    Known labels (User/Agent, Customer/Support, Client/Rep, Caller/Operator, ...) set the role; markdown bold,
+    [timestamps] and 'Agent (Lena):' are accepted. Unknown labels (plain first names) that start at least two lines
+    take the role the known labels leave open, or alternate user/agent from the first speaker."""
+    lines = text.replace("\r", "").split("\n")
+    found = [(i, LABEL_RE.match(l)) for i, l in enumerate(lines)]
+    count = {}
+    for _, m in found:
+        if m and len(m.group("label").split()) <= 3:
+            count[m.group("label").strip()] = count.get(m.group("label").strip(), 0) + 1
+    labels = [l for l in count if _label_role(l) or count[l] >= 2]
+    roles = {l: _label_role(l) for l in labels}
+    unknown = [l for l in labels if roles[l] is None]
+    if unknown:
+        known = set(r for r in roles.values() if r)
+        if known == {"agent"}:
+            fill = ["user"]
+        elif known == {"user"}:
+            fill = ["agent"]
+        else:
+            fill = ["user", "agent"]
+        order = sorted(unknown, key=lambda l: next(i for i, m in found if m and m.group("label").strip() == l))
+        for k, l in enumerate(order):
+            roles[l] = fill[min(k, len(fill) - 1)]
     turns = []
-    for line in text.replace("\r", "").split("\n"):
-        m = TURN_RE.match(line)
-        if m and (m.group(1).strip().lower() in AGENT_LABELS or m.group(1).strip().lower() in
-                  {"user", "customer", "human", "client", "you", "me", "caller", "buyer", "requester", "employee"}):
-            role = "agent" if m.group(1).strip().lower() in AGENT_LABELS else "user"
-            turns.append({"role": role, "speaker": m.group(1).strip(), "text": m.group(2).strip()})
+    for i, m in found:
+        line = lines[i]
+        lab = m.group("label").strip() if m else None
+        if m and lab in roles:
+            t = {"role": roles[lab], "speaker": lab, "text": m.group("text").strip()}
+            if m.group("paren") and re.match(r"^[A-Z][a-z]+$", m.group("paren").strip()):
+                t["label_name"] = m.group("paren").strip()
+            turns.append(t)
         elif turns:
             turns[-1]["text"] = (turns[-1]["text"] + "\n" + line).strip()
         elif line.strip():
@@ -74,20 +118,24 @@ WHO_Q = re.compile(r"\b(who|whom|whose|which team|which person)\b", re.I)
 AMOUNT_Q = re.compile(r"\b(how much|how many|what amount|what number|total|cost)\b", re.I)
 WHY_Q = re.compile(r"\bwhy\b", re.I)
 TIME_A = re.compile(r"\b(\d{1,2}:\d{2}|today|tomorrow|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|\d+ (business )?(days?|hours?|minutes?|weeks?))\b", re.I)
-WHY_A = re.compile(r"\b(because|since|under|law|binds|requires|so that|due to)\b", re.I)
+WHY_A = re.compile(r"\b(because|since|under|law|binds|requires|so that|due to|as|the reason|caused|in order to)\b", re.I)
 
 PART2PAST = {"taken": "took", "given": "gave", "written": "wrote", "known": "knew", "shown": "showed", "done": "did",
              "seen": "saw", "chosen": "chose", "drawn": "drew", "driven": "drove", "forgotten": "forgot",
              "hidden": "hid", "stolen": "stole", "torn": "tore", "worn": "wore"}
 
 NAME_INTRO = [re.compile(p) for p in (r"\bI am ([A-Z][a-z]+)\b", r"\bI'm ([A-Z][a-z]+)\b", r"\bI, ([A-Z][a-z]+),",
-                                       r"\bmy name is ([A-Z][a-z]+)\b", r"\bmy name, ([A-Z][a-z]+)\b", r"\bThis is ([A-Z][a-z]+)\b")]
-NOT_NAMES = {"Mr", "Ms", "Mrs", "Dr", "Sorry", "Here", "Happy", "Glad", "Not", "Unable", "Afraid", "The", "A", "An", "Just", "Still", "So", "Also", "Done", "Yes", "No", "Thank"}
+                                       r"\b[Mm]y name(?: is|'s) ([A-Z][a-z]+)\b", r"\bmy name, ([A-Z][a-z]+)\b", r"\b[Tt]his is ([A-Z][a-z]+)\b",
+                                       r"\b[Yy]ou(?:'re| are) (?:speaking|chatting|talking) (?:with|to) ([A-Z][a-z]+)\b",
+                                       r"\b([A-Z][a-z]+) here[.,!]", r"\b[Ii]t's ([A-Z][a-z]+) (?:from|at|with)\b")]
+NOT_NAMES = {"Mr", "Ms", "Mrs", "Dr", "Sorry", "Here", "Happy", "Glad", "Not", "Unable", "Afraid", "The", "A", "An", "Just", "Still", "So", "Also", "Done", "Yes", "No", "Thank", "Calling", "Writing", "Following", "Checking", "Support", "Billing", "Customer", "Team"}
 
 def agent_name(turns):
     for t in turns:
         if t["role"] != "agent":
             continue
+        if t.get("label_name"):
+            return t["label_name"], t["n"]
         for rx in NAME_INTRO:
             m = rx.search(t["text"])
             if m and m.group(1) not in NOT_NAMES:
@@ -123,6 +171,10 @@ def active_rewrite(clause, actor):
         part2, rest = m2.group(1), m2.group(2)
     else:
         part2 = None
+    pm = re.match(r"^\s+(into|up|out|over|after|off|back|down)\b(.*)$", rest)
+    particle = ""
+    if pm:
+        particle, rest = " " + pm.group(1), pm.group(2)
     base = _base(part)
     if neg:
         verb = ("will not " + base) if aux == "will be" else ("does not " + base if aux in ("is", "are", "is being", "are being") else "did not " + base)
@@ -136,6 +188,8 @@ def active_rewrite(clause, actor):
         verb += " and " + (_third(_base(part2)) if aux in ("is", "are", "is being", "are being") else ("" if aux != "will be" else "") + (part2 if aux != "will be" else _base(part2)))
     obj = subj[0].lower() + subj[1:]
     obj = re.sub(r"^(it is|there is)\s+", "", obj)
+    if particle:
+        return f"{actor} {verb}{particle} {obj}{rest}.".replace("  ", " ")
     return f"{actor} {verb} {obj}{rest}.".replace("  ", " ")
 
 def _base(part):
@@ -153,10 +207,16 @@ def _base(part):
         return part[:-1] if part in ("agreed", "freed", "guaranteed") else part[:-2]
     if part.endswith("ed"):
         stem = part[:-2]
+        if part.endswith("elled") and not part.endswith(("pelled", "spelled", "smelled", "dwelled", "shelled", "yelled", "swelled")):
+            return stem[:-1]
         if len(stem) > 2 and stem[-1] == stem[-2] and stem[-1] not in "ls":
             return stem[:-1]
+        if re.search(r"[aeiou]{2}[a-z]$", stem) and not stem.endswith(("eas", "ais", "ois", "eav", "iev", "eiv", "ooz", "uir", "uad", "uat")):
+            return stem
+        if stem.endswith("or") and stem not in ("monitor", "author", "color", "colour", "honor", "honour", "tutor", "doctor", "mirror", "favor", "favour", "sponsor", "anchor", "factor", "vendor", "censor", "mentor"):
+            return stem + "e"
         if stem.endswith(("as", "es", "is", "os", "us", "ys", "v", "z", "c", "rg", "ng", "dg", "ag", "at", "ut", "ot", "et",
-                          "ur", "ir", "bl", "pl", "tl", "dl", "gl", "kl", "ul", "id", "ok", "ar", "u", "ib", "ud", "ud")) and not stem.endswith(("ss", "ng" if stem.endswith("ing") else "~")):
+                          "ur", "ir", "bl", "pl", "tl", "dl", "gl", "kl", "ul", "id", "ar", "u", "ib", "ud", "ud")) and not stem.endswith(("ss", "ng" if stem.endswith("ing") else "~")):
             return stem + "e"
         return stem
     return part
@@ -167,16 +227,22 @@ def read_turn(turn, prev_user, history, actor_name):
     ops = []
     fp = len(FIRST_PERSON.findall(text))
     actor = actor_name if actor_name else "ACTOR: UNNAMED-IN-TEXT"
-    # 1. actor deletion: agentless passive in a turn where nobody owns the act
-    if fp == 0 and any(True for _ in ins.agentless_passives(text)):
+    # 1. actor deletion: agentless passive clause in a sentence where nobody owns the act
+    #    (skipped: sentences with I/we, clauses with 'by <someone>', clauses carrying a concrete number or time)
+    if any(True for _ in ins.agentless_passives(text)):
         who = (f"not said here. The agent who took ownership earlier: {actor_name} (turn {turn['_actor_turn']})"
                if actor_name else "ACTOR: UNNAMED-IN-TEXT")
         slot = f"[{actor_name}?]" if actor_name else "[ACTOR: UNNAMED-IN-TEXT]"
         seen = set()
+        owned = [s for s in _sentences(text) if FIRST_PERSON.search(s) or WE.search(s)]
         for cl in _clauses(text):
             cl = re.sub(r"\s+(that|which|who)\s+(were|was|have been|has been)\s+[a-z]+ed\b", "", cl)
             m = PASSIVE_CLAUSE.match(cl)
             if not m or not any(True for _ in ins.agentless_passives(cl + ".")):
+                continue
+            if fp and any(cl in s for s in owned):
+                continue
+            if re.search(r"\bby (the |a |an |our |your |their |his |her |[A-Z])", m.group("rest")) or (fp and re.search(r"\d|" + TIME_A.pattern, cl, re.I)):
                 continue
             span = cl
             if span in seen:
@@ -203,7 +269,7 @@ def read_turn(turn, prev_user, history, actor_name):
     if gap and not COUNT_NOUN.search(text):
         ops.append({"op": "OMISSION", "span": "", "ledger": f"{ann} announced, {deliv} delivered", "plain": None})
     if prev_user:
-        q = prev_user["text"]
+        q = " ".join(s for s in re.split(r"(?<=[.!?])\s+", prev_user["text"]) if s.strip().endswith("?"))
         nums_a = set(NUM_RE.findall(text))
         if TIME_Q.search(q) and not TIME_A.search(text):
             ops.append({"op": "OMISSION", "span": "", "ledger": f"Asked when (turn {prev_user['n']}); no time or date given", "plain": None})
@@ -271,7 +337,7 @@ def recover_hidden(turn, history, prev_user, is_last=False):
     out = {}
     for f in recover_facts(turn, history):
         out.setdefault(f["value"], {**f, "why": f"'{f['noun']}' without its number"})
-    if prev_user:
+    if prev_user and "?" in prev_user["text"]:
         for v in NUM_RE.findall(prev_user["text"]):
             if v not in have:
                 out.setdefault(v, {"noun": "", "value": v, "turn": prev_user["n"], "why": "asked about, not answered"})
@@ -344,5 +410,10 @@ def read(text):
         depth = 3 if avg_sent < 2.75 else 2
     counts = {k: sum(1 for x in out_turns for o in x.get("ops", []) if o["op"] == k)
               for k in ("ACTOR DELETION", "AGENCY INVERSION", "JARGON", "OMISSION")}
+    warn = None
+    if agent_turns == 0 or all(t["speaker"] == "Text" for t in out_turns):
+        warn = "No agent turns found. Put each turn on its own line as 'Speaker: text', e.g. 'Customer: ...' and 'Agent: ...'."
+    elif not any(t["role"] == "user" for t in out_turns):
+        warn = "No user turns found, so unanswered questions cannot be checked."
     return {"verdict": v, "turns": out_turns, "agent_name": name, "agent_name_turn": name_turn,
-            "loaded_turns": loaded, "agent_turns": agent_turns, "depth": depth, "counts": counts}
+            "loaded_turns": loaded, "agent_turns": agent_turns, "depth": depth, "counts": counts, "warning": warn}
