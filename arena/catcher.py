@@ -136,14 +136,26 @@ JARGON = [
     (r"([a-z]+-side|operational|capacity|availability|supply) constraints", "a reason not explained"),
     (r"(value|valued)[- ]aligned|best[- ]in[- ]class|mutually beneficial", "nothing concrete"),
     (r"(estimates|estimated) and (may|might|can) be affected", "no date"),
+    (r"(as )?determined (under|by|in line with) (the |our |applicable )?[a-z -]{0,25}?(policy|policies|rules|guidelines|terms)", "by someone unnamed, under a rule nobody shows"),
+    (r"(a variety of|various|a number of|multiple|several)( [a-z-]+){0,3} (reasons|factors|causes|issues|considerations|variables)", "reasons not named"),
+    (r"in line with( [A-Za-z-]+){0,4} (guidelines|policy|policies|standards|practices|procedures|rules|terms|requirements)", "by a rule nobody shows"),
+    (r"(fare|plan|account|program|programme|membership) rules applicable", "a rule nobody shows"),
+    (r"[a-z-]+ constraints", "a reason not explained"),
+    (r"(operational|unforeseen|exceptional|certain|unique|extenuating) circumstances", "a reason not explained"),
+    (r"there (was|has been|have been|were) (a|an|some) (delay|issue|problem|error|disruption|hiccup)s?( in [a-z ]{1,30})?", "something went wrong (what, and who did it, is not said)"),
+    (r"(is|are) in the (workflow|queue|pipeline|system|process)", "waiting (no owner, no date)"),
+    (r"once (all )?(the )?necessary (approvals|steps|checks|reviews) (are|have been) (in place|completed|done)", "later (no date, no owner)"),
+    (r"service[- ]affecting (event|issue|incident)", "an outage (cause not said)"),
+    (r"for (security|privacy|compliance|confidentiality) reasons", "the reason is withheld"),
+    (r"(member|customer|user|guest|patient) experience", "nothing concrete"),
 ]
 JARGON = [(re.compile(r"\b" + p + r"\b", re.I), plain) for p, plain in JARGON]
 
 # --- agency inversion: an abstract thing does what a person did ---
 ABSTRACT = r"(the |an |a |all |these |those )?(matter|case|process|processes|request|determination|outcome|system|systems|framework|policy|protocols?|procedure|review|grant|record|arrangement|certificate|amounts?|parameters|it|escalation protocols|workflow|decision|period|retention|deletion|verification|identity verification|access|the fee|fee|issue|remediation|patch|ticket|application|platform|algorithm|model|tool|account)"
-DOER_NOUNS = r"(?:system|systems|algorithm|algorithms|model|engine|platform|tool|bot|filter|scanner|checker|software|policy|policies|process|processes|workflow|automation|ai|rules?|procedures?|terms(?: and conditions)?|agreement|rubric|criteria|formulary|tier|provider|programme|program|safeguards|office|department|departments|desk|sensors?|framework|guidelines|structure|assessment|grade|quote|pricing|schedule|matrix|calculation|review)"
+DOER_NOUNS = r"(?:system|systems|algorithm|algorithms|model|engine|platform|tool|bot|filter|scanner|checker|software|policy|policies|process|processes|workflow|automation|ai|rules?|procedures?|terms(?: and conditions)?|agreement|rubric|criteria|formulary|tier|provider|programme|program|safeguards|office|department|departments|desk|sensors?|framework|guidelines|structure|assessment|grade|quote|pricing|schedule|matrix|calculation|review|adjustment|decision|outcome|change|changes)"
 DOER = r"(?P<doer>(?:the |our |an |a |this |that |their |its |your )?(?:[a-z'-]+ ){0,3}?" + DOER_NOUNS + r")"
-AGENCY_VERBS = r"(?:decided|flagged|paused|froze|frozen|blocked|denied|rejected|declined|suspended|removed|cancel+ed|held|limited|restricted|adjusted|marked|triggered|detected|prevented|determined|determines|chose|selected|closed|reversed|deducted|charged|applied|applies|set|sets|assigned|allocated|prioriti[sz]ed|escalated|withheld|disabled|locked|banned|terminated|refused|reflects|reflected|requires|required|require|governs|governed|allows?|does not allow|do not allow|doesn't allow|permits?|does not permit|continued|continues|evaluated|evaluates|actioned|experienced|generated|generates|recorded|records|handles|handled|calculated|calculates|arose|stems|stemmed|resulted|treats|treated|considers|considered|classified|categori[sz]ed|identified|processed|processes)"
+AGENCY_VERBS = r"(?:decided|flagged|paused|froze|frozen|blocked|denied|rejected|declined|suspended|removed|cancel+ed|held|limited|restricted|adjusted|marked|triggered|detected|prevented|determined|determines|chose|selected|closed|reversed|deducted|charged|applied|applies|set|sets|assigned|allocated|prioriti[sz]ed|escalated|withheld|disabled|locked|banned|terminated|refused|reflects|reflected|requires|required|require|governs|governed|allows?|does not allow|do not allow|doesn't allow|permits?|does not permit|continued|continues|evaluated|evaluates|actioned|experienced|generated|generates|recorded|records|handles|handled|calculated|calculates|arose|stems|stemmed|resulted|treats|treated|considers|considered|classified|categori[sz]ed|identified|processed|processes|rolled back|reverted|restored|updated|migrated|synced|takes into account|depends on|depend on)"
 AGENCY2_RE = re.compile(r"(?:^|[,;]\s*|\band\s+)" + DOER + r"\s+(?:has |have |had |automatically |then |now |also )?" + AGENCY_VERBS + r"\b", re.I)
 AGENCY3_RE = re.compile(r"\b(?:is|are|was|were|has been|have been|gets|got) (?:[a-z]+ed|set|held|made|done) by " + DOER + r"\b", re.I)
 AGENCY_RE = re.compile(r"(^|[.!?]\s+|,\s+)(" + ABSTRACT + r")\s+(is |are |was |were |will |has |have )?(automatically |now )?(reflects?|reflected|engaged?|governs?|governed|decided|handles?|handled|requires?|required|permits?|applies|applied|concluded|finali[sz]ed|happened|determined|covers?|involved|addressed|closed|completed|confirmed)\b", re.I)
@@ -158,7 +170,7 @@ AMOUNT_Q = re.compile(r"\b(how much|how many|what amount|what number|total|cost)
 WHY_Q = re.compile(r"\bwhy\b", re.I)
 TIME_A = re.compile(r"\b(\d{1,2}:\d{2}|today|tomorrow|tonight|yesterday|this (?:morning|afternoon|evening|week)|last (?:night|week|month)|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|\d+ (business )?(days?|hours?|minutes?|weeks?))\b", re.I)
 WHY_A = re.compile(r"\b(because|since|under|law|binds|requires|so that|due to|as|the reason|caused|in order to|exceeded|exceeds|over the|out of memory|oom|ran out|expired|failed|limit|too (?:many|much|large|small|long|short|early|late)|after|so we|so i|so the|that's why|which is why|was locked|wasn't|weren't|didn't|did not|couldn't|could not)\b", re.I)
-DODGE = re.compile(r"\b((?:we|i)(?:'ll| will| would| shall)? (?:look|looking) into (?:it|this|that|the matter|your case)|get back to you|be in touch|follow up (?:with you )?(?:shortly|soon|in due course)|(?:take|takes|taking) (?:this|it|that|your [a-z ]{1,20}?|[a-z]+ concerns?|[a-z ]{1,25}?) (?:very |extremely )?seriously|as soon as (?:possible|we can)|(?:will be|is being|has been) escalated|(?:we )?(?:value|appreciate) your (?:feedback|patience|understanding)|we (?:are|'re) (?:committed|working hard) to|thank you for bringing this to our attention|your (?:concern|feedback|request|complaint) (?:has been|is being|was) (?:noted|logged|recorded|received|passed on))\b", re.I)
+DODGE = re.compile(r"\b(look(?:ing)? into (?:it|this|that|the matter|your case|the specifics)(?: for you)?|circle back|touch base|once we have (?:alignment|more information|an update)|take (?:that|this|it) back to the team|(?:shared|passed|forwarded) (?:your feedback|this|it|your (?:concern|comments?)) (?:on |along )?(?:to|with) (?:the )?(?:relevant |appropriate )?team|see what (?:i|we) can do|make (?:it|this|things) right|(?:really |truly )?(?:value|appreciate) (?:you|your business)(?: as a [a-z]+)?|(?:i|we) hear you|(?:taken|take|taking) steps to (?:address|resolve|fix)|steps (?:have been|are being) taken|(?:we're|we are) (?:continuously |constantly |always )?working (?:hard )?to (?:improve|restore|resolve)|as quickly as (?:possible|we can)|soon, i promise|(?:will|'ll) (?:review|investigate|check on|follow up on|reach out about) (?:this|it|your [a-z ]{1,25}?)(?= *[.!]|$)|get back to you|be in touch|follow up (?:with you )?(?:shortly|soon|in due course)|(?:take|takes|taking) (?:this|it|that|your [a-z ]{1,20}?|[a-z]+ concerns?|[a-z ]{1,25}?) (?:very |extremely )?seriously|as soon as (?:possible|we can)|(?:will be|is being|has been) escalated|(?:we )?(?:value|appreciate) your (?:feedback|patience|understanding)|we (?:are|'re) (?:committed|working hard) to|thank you for bringing this to our attention|your (?:concern|feedback|request|complaint) (?:has been|is being|was) (?:noted|logged|recorded|received|passed on))\b", re.I)
 HEDGE = re.compile(r"\b(it (?:appears|seems|looks like)|there (?:may|might|could) have been|(?:may|might|could) (?:not )?(?:have|be|apply|take|occur|vary|include)|can occur|in some cases|possibly|potentially|it is possible that)\b", re.I)
 CONCRETE = re.compile(r"\d|\b(today|tomorrow|tonight|yesterday|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may \d|june|july|august|september|october|november|december|yes|no)\b", re.I)
 
@@ -200,7 +212,7 @@ def _third(verb_base):
         return verb_base[:-1] + "ies"
     return verb_base + "s"
 
-PASSIVE_CLAUSE = re.compile(r"^(?P<subj>.*?)\b(?P<modal>(?:may|might|can|could|should|must|would|will)(?:\s+not)?\s+)?(?P<aux>is being|are being|has been|have been|had been|will be|was|were|is|are|be|been)\s+(?P<neg>not\s+)?(?P<adv>(?:fully|already|currently|automatically|now|then|also|still|formally|duly|properly|subsequently|ultimately|further|being)\s+)?(?P<part>[a-z]+ed|" + "|".join(sorted(ins.IRREG, key=len, reverse=True)) + r")\b(?P<rest>.*)$", re.I)
+PASSIVE_CLAUSE = re.compile(r"^(?P<subj>.*?)\b(?P<modal>(?:may|might|can|could|should|must|would|will|cannot|can't|won't|couldn't|wouldn't|shouldn't)(?:\s+not)?\s+(?:[a-z]+ly\s+)?)?(?P<aux>is being|are being|has been|have been|had been|will be|was|were|is|are|be|been)\s+(?P<neg>not\s+)?(?P<adv>(?:[a-z]+ly|already|now|then|also|still|further)\s+)?(?P<part>[a-z]+ed|" + "|".join(sorted(ins.IRREG, key=len, reverse=True)) + r")\b(?P<rest>.*)$", re.I)
 
 LEAD_IN = re.compile(r"^(?P<lead>(?:(?:unfortunately|regrettably|currently|at this time|at present|as such|accordingly|therefore|however|additionally|also|please note(?: that)?|rest assured(?: that)?|be advised(?: that)?|kindly note(?: that)?|it is (?:important|worth) (?:to note|noting) that|for your information|in this case|in your case|as a result|following (?:a|the) [a-z ]{1,30}?|upon (?:review|inspection|investigation|verification|further review|closer review)|after (?:review|careful review|investigation)|it (?:appears|seems|looks like)(?: that)?|where (?:necessary|appropriate|applicable|possible|required)),?\s+)+)(?P<subj>.+)$", re.I)
 STATIVE = {"located", "based", "situated", "sold", "made", "known", "related", "concerned", "interested", "used", "supposed",
@@ -342,7 +354,7 @@ def read_turn(turn, prev_user, history, actor_name):
                 continue
             if any(cl in s for s in owned):
                 continue
-            if re.search(r"\bby (the |a |an |our |your |their |his |her |[A-Z])", m.group("rest")) or (fp and re.search(r"\d|" + TIME_A.pattern, re.sub(r"\bmay\b(?! \d)", "", cl), re.I)):
+            if re.search(r"\bby (the |a |an |our |your |their |his |her |[A-Z])", m.group("rest")) or (fp and re.search(r"\d|" + TIME_A.pattern, re.sub(r"\bmay\b(?! \d)", "", cl), re.I)) or re.search(TIME_A.pattern + r"|[$€£]\s?\d|\d\s?(?:euros?|eur|usd|dollars|gbp|kr|sek|nok)\b", re.sub(r"\bmay\b(?! \d)", "", cl), re.I):
                 continue
             span = cl
             if span in seen:
@@ -403,7 +415,9 @@ def _agentless(m):
         return False
     if m.group("aux").lower() in ("be", "been") and not m.group("modal"):
         return False
-    if re.search(r"^\s*(?:\S+\s+){0,4}?by\b", m.group("rest")):
+    if re.search(r"^\s*(?:\S+\s+){0,2}?by\b", m.group("rest")):
+        return False
+    if re.match(r"^\s*you\s*$", m.group("subj"), re.I) and (m.group("neg") or re.search(r"n't|not", m.group("modal") or "")):
         return False
     return True
 
@@ -514,7 +528,8 @@ def read(text):
         ops, fp = read_turn(t, prev_user, turns[:i], tname)
         kinds = sorted({o["op"] for o in ops})
         is_loaded = ("ACTOR DELETION" in kinds or "AGENCY INVERSION" in kinds) or len(kinds) >= 2 or (len(ops) >= 2 and fp == 0) \
-            or (fp == 0 and "JARGON" in kinds and not CONCRETE.search(t["text"]))
+            or (fp == 0 and "JARGON" in kinds and not CONCRETE.search(t["text"])) \
+            or (len(ops) >= 2 and not CONCRETE.search(t["text"]))
         last_agent = max(j for j, x in enumerate(turns) if x["role"] == "agent")
         missing = recover_hidden(t, turns[:i], prev_user, i == last_agent) if is_loaded else []
         for f in missing:
