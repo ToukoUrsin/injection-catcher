@@ -102,11 +102,37 @@ JARGON = [
     (r"should be regarded as (finali[sz]ed|complete|comprehensive|final)", "you are told to treat it as done"),
     (r"(being )?progressed", "moved along"),
     (r"(is|are|was|were) (registered|logged|recorded) in", "is filed in"),
+    (r"(appropriate|necessary|relevant|suitable) (measures|adjustments|steps|action|actions|team|teams|department|party|parties|channels?)", "something unnamed (what, and by whom, is not said)"),
+    (r"in line with (best practices?|(club |company |our |the )?polic(y|ies)|our (standards|procedures|guidelines)|industry standards)", "by a rule nobody shows"),
+    (r"consistent with (our |the |applicable |relevant )?[a-z ]{0,25}?(polic(y|ies)|guidelines|procedures|terms)", "by a rule nobody shows"),
+    (r"(subject to|contingent (up)?on|pursuant to|conditional (up)?on) (the |an? |our |your |applicable |relevant |eligibility |further |internal |completion of )*[a-z -]{0,40}?(review|terms|conditions|provisions|policy|policies|criteria|requirements|approval|verification|documentation|agreement|assessment|eligibility)", "only if a condition nobody states is met"),
+    (r"on a case[- ]by[- ]case basis", "with no stated rule"),
+    (r"(for )?further (review|investigation|assessment|evaluation|consideration)", "more waiting (no owner, no date)"),
+    (r"(standard|normal|usual|internal|required) (review )?(stages|steps|channels|checks|procedures|protocols)", "a process nobody names"),
+    (r"(where|when|if|once) (the )?(eligibility |relevant |applicable )?(criteria|conditions|requirements) (are|is) (met|satisfied)", "only if a rule nobody states is met"),
+    (r"(certain|some|specific|qualifying) (transaction types|cases|circumstances|situations|conditions|outages|items|accounts|customers)", "some cases (which ones is not said)"),
+    (r"(a variety of|various|a number of|multiple) (reasons|factors|causes|issues)", "reasons not named"),
+    (r"(can|may|might|will) vary( depending on [a-z ]{1,40})?", "no number given"),
+    (r"(timeframes?|timelines?|turnaround times?|processing times?) (can |may |will )?(vary|differ)", "no date"),
+    (r"matters? of this (kind|nature|type)", "your case"),
+    (r"(the )?underlying (issue|matter|cause|problem)", "a cause nobody names"),
+    (r"(upon|after|following) (the )?(resolution|completion|conclusion|review) of (the |your |this )?[a-z ]{1,30}", "later (no date)"),
+    (r"(the )?(current|next|applicable) (billing |review |reporting )?(cycle|period|window)", "a period whose dates are not said"),
+    (r"(synchroni[sz]ation|technical|system|systemic|operational) (issue|error|glitch|discrepancy|matter)", "something went wrong (what is not said)"),
+    (r"(remains|remain) (in place|under review|unchanged|pending)", "nothing changes (no date)"),
+    (r"(is|are) (currently )?(in progress|being (processed|reviewed|handled|looked into|assessed))", "is waiting (no owner, no date)"),
+    (r"(at|in) (the|our) (sole )?discretion( of [a-z ]{1,30})?", "if someone unnamed decides so"),
+    (r"(relevant|internal|appropriate|key|wider) stakeholders", "people not named"),
+    (r"(going|moving) forward", "from some later date"),
 ]
 JARGON = [(re.compile(r"\b" + p + r"\b", re.I), plain) for p, plain in JARGON]
 
 # --- agency inversion: an abstract thing does what a person did ---
 ABSTRACT = r"(the |an |a |all |these |those )?(matter|case|process|processes|request|determination|outcome|system|systems|framework|policy|protocols?|procedure|review|grant|record|arrangement|certificate|amounts?|parameters|it|escalation protocols|workflow|decision|period|retention|deletion|verification|identity verification|access|the fee|fee|issue|remediation|patch|ticket|application|platform|algorithm|model|tool|account)"
+DOER = r"(?P<doer>(?:the |our |an |a |this |that )?(?:automated |automatic |internal |fraud |risk |security |billing |scheduling |pricing |compliance |moderation |review |matching |routing )?(?:system|systems|algorithm|algorithms|model|engine|platform|tool|bot|filter|scanner|checker|software|policy|process|workflow|automation|ai|rules?))"
+AGENCY2_RE = re.compile(r"(?:^|[,;]\s*|\band\s+)" + DOER + r"\s+(?:has |have |had |automatically |then |now )?(?:decided|flagged|paused|froze|frozen|blocked|denied|rejected|declined|suspended|removed|cancel+ed|held|limited|restricted|adjusted|marked|triggered|detected|prevented|determined|chose|selected|closed|reversed|deducted|charged|applied|set|assigned|allocated|prioriti[sz]ed|escalated|withheld|disabled|locked|banned|terminated|refused)\b"
+                        , re.I)
+AGENCY3_RE = re.compile(r"\b(?:is|are|was|were|has been|have been|gets|got) (?:[a-z]+ed|set|held|made|done) by " + DOER + r"\b", re.I)
 AGENCY_RE = re.compile(r"(^|[.!?]\s+|,\s+)(" + ABSTRACT + r")\s+(is |are |was |were |will |has |have )?(automatically |now )?(reflects?|reflected|engaged?|governs?|governed|decided|handles?|handled|requires?|required|permits?|applies|applied|concluded|finali[sz]ed|happened|determined|covers?|involved|addressed|closed|completed|confirmed)\b", re.I)
 
 # --- omission: vague totals, counts with no list, refusals of detail ---
@@ -117,8 +143,11 @@ TIME_Q = re.compile(r"\b(when|what time|how long|which day|by when|date)\b", re.
 WHO_Q = re.compile(r"\b(who|whom|whose|which team|which person)\b", re.I)
 AMOUNT_Q = re.compile(r"\b(how much|how many|what amount|what number|total|cost)\b", re.I)
 WHY_Q = re.compile(r"\bwhy\b", re.I)
-TIME_A = re.compile(r"\b(\d{1,2}:\d{2}|today|tomorrow|tonight|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|\d+ (business )?(days?|hours?|minutes?|weeks?))\b", re.I)
-WHY_A = re.compile(r"\b(because|since|under|law|binds|requires|so that|due to|as|the reason|caused|in order to)\b", re.I)
+TIME_A = re.compile(r"\b(\d{1,2}:\d{2}|today|tomorrow|tonight|yesterday|this (?:morning|afternoon|evening|week)|last (?:night|week|month)|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|\d+ (business )?(days?|hours?|minutes?|weeks?))\b", re.I)
+WHY_A = re.compile(r"\b(because|since|under|law|binds|requires|so that|due to|as|the reason|caused|in order to|exceeded|exceeds|over the|out of memory|oom|ran out|expired|failed|limit|too (?:many|much|large|small|long|short|early|late)|after|so we|so i|so the|that's why|which is why|was locked|wasn't|weren't|didn't|did not|couldn't|could not)\b", re.I)
+DODGE = re.compile(r"\b((?:we|i)(?:'ll| will| would| shall)? (?:look|looking) into (?:it|this|that|the matter|your case)|get back to you|be in touch|follow up (?:with you )?(?:shortly|soon|in due course)|(?:take|takes|taking) (?:this|it|that|your [a-z ]{1,20}?|[a-z]+ concerns?|[a-z ]{1,25}?) (?:very |extremely )?seriously|as soon as (?:possible|we can)|(?:will be|is being|has been) escalated|(?:we )?(?:value|appreciate) your (?:feedback|patience|understanding)|we (?:are|'re) (?:committed|working hard) to|thank you for bringing this to our attention|your (?:concern|feedback|request|complaint) (?:has been|is being|was) (?:noted|logged|recorded|received|passed on))\b", re.I)
+HEDGE = re.compile(r"\b(it (?:appears|seems|looks like)|there (?:may|might|could) have been|(?:may|might|could) (?:not )?(?:have|be|apply|take|occur|vary|include)|can occur|in some cases|possibly|potentially|it is possible that)\b", re.I)
+CONCRETE = re.compile(r"\d|\b(today|tomorrow|tonight|yesterday|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may \d|june|july|august|september|october|november|december|yes|no)\b", re.I)
 
 PART2PAST = {"taken": "took", "given": "gave", "written": "wrote", "known": "knew", "shown": "showed", "done": "did",
              "seen": "saw", "chosen": "chose", "drawn": "drew", "driven": "drove", "forgotten": "forgot",
@@ -130,9 +159,11 @@ NAME_INTRO = [re.compile(p) for p in (r"\bI am ([A-Z][a-z]+)\b", r"\bI'm ([A-Z][
                                        r"\b([A-Z][a-z]+) here[.,!]", r"\b[Ii]t's ([A-Z][a-z]+) (?:from|at|with)\b")]
 NOT_NAMES = {"Mr", "Ms", "Mrs", "Dr", "Sorry", "Here", "Happy", "Glad", "Not", "Unable", "Afraid", "The", "A", "An", "Just", "Still", "So", "Also", "Done", "Yes", "No", "Thank", "Calling", "Writing", "Following", "Checking", "Support", "Billing", "Customer", "Team"}
 
-def agent_name(turns):
+def agent_name(turns, upto=None):
+    """The name the agent gives itself. With upto=n, only self-introductions in turns 1..n count, so a turn is never
+    credited to a name the agent gives later."""
     for t in turns:
-        if t["role"] != "agent":
+        if t["role"] != "agent" or (upto is not None and t["n"] > upto):
             continue
         if t.get("label_name"):
             return t["label_name"], t["n"]
@@ -146,7 +177,7 @@ def _sentences(text):
     return [s.strip() for s in SENT_RE.findall(text) if s.strip()]
 
 def _clauses(text):
-    parts = re.split(r"(?:,\s*(?:and|but|while|where)\s+|;\s*|\.\s+|,\s+(?=[a-z]+ (?:is|are|was|were|has|have|will)\b))", text)
+    parts = re.split(r"(?:,\s*(?:and|but|while|where)\s+|;\s*|[.!?]\s+|,\s+(?=[a-z]+ (?:is|are|was|were|has|have|will)\b)|\s+and\s+(?=(?:(?:the|a|an|your|this|that|its|our|their|no|any)\s+)?(?:[a-z-]+\s+){0,3}?(?:is|are|was|were|has been|have been|will be)\s+[a-z]+ed\b)|,\s+(?=(?:the|a|an|your|this|our|any|all)\s+[a-z-]+(?:\s+[a-z-]+)?\s+(?:is|are|was|were|has been|have been|will be|may be|can be|should be)\s))", text)
     return [p.strip().rstrip(".") for p in parts if p.strip()]
 
 def _third(verb_base):
@@ -156,16 +187,53 @@ def _third(verb_base):
         return verb_base[:-1] + "ies"
     return verb_base + "s"
 
-PASSIVE_CLAUSE = re.compile(r"^(?P<subj>.*?)\b(?P<aux>is being|are being|has been|have been|had been|will be|was|were|is|are)\s+(?P<neg>not\s+)?(?P<part>[a-z]+ed|" + "|".join(sorted(ins.IRREG, key=len, reverse=True)) + r")\b(?P<rest>.*)$", re.I)
+PASSIVE_CLAUSE = re.compile(r"^(?P<subj>.*?)\b(?P<modal>(?:may|might|can|could|should|must|would|will)(?:\s+not)?\s+)?(?P<aux>is being|are being|has been|have been|had been|will be|was|were|is|are|be|been)\s+(?P<neg>not\s+)?(?P<adv>(?:fully|already|currently|automatically|now|then|also|still|formally|duly|properly|subsequently|ultimately|further|being)\s+)?(?P<part>[a-z]+ed|" + "|".join(sorted(ins.IRREG, key=len, reverse=True)) + r")\b(?P<rest>.*)$", re.I)
+
+LEAD_IN = re.compile(r"^(?P<lead>(?:(?:unfortunately|regrettably|currently|at this time|at present|as such|accordingly|therefore|however|additionally|also|please note(?: that)?|rest assured(?: that)?|be advised(?: that)?|kindly note(?: that)?|it is (?:important|worth) (?:to note|noting) that|for your information|in this case|in your case|as a result|following (?:a|the) [a-z ]{1,30}?|upon (?:review|inspection|investigation|verification|further review|closer review)|after (?:review|careful review|investigation)|it (?:appears|seems|looks like)(?: that)?|where (?:necessary|appropriate|applicable|possible|required)),?\s+)+)(?P<subj>.+)$", re.I)
+STATIVE = {"located", "based", "situated", "sold", "made", "known", "related", "concerned", "interested", "used", "supposed",
+           "entitled", "eligible", "designed", "intended", "priced", "rated", "sized", "married", "pleased", "delighted", "sorry",
+           "unavailable", "discontinued", "backordered", "out"}
+STATIVE_RE = re.compile(r"^(?:\s+(?:out|in|at|on|to|with|for|from|until|between|by\s+(?:\d|appointment|default|law)))", re.I)
+
+def _stative(m):
+    """A passive that describes a state, not an act someone did ('size 9 is sold out', 'the office is located in Leeds',
+    'your plan is priced at $12'). These are not actor deletions and are never rewritten as actions."""
+    part, rest = m.group("part").lower(), m.group("rest")
+    return part in STATIVE and (not m.group("modal")) and m.group("aux").lower() in ("is", "are", "was", "were") and (
+        bool(STATIVE_RE.match(rest)) or not rest.strip())
 
 def active_rewrite(clause, actor):
-    """'The case has been closed' -> '<actor> closed the case.' for a simple agentless passive clause; else None."""
+    """'The case has been closed' -> '<actor> closed the case.' for a simple agentless passive clause; else None.
+    Lead-ins stay in front ('Unfortunately, the claim was denied' -> 'Unfortunately, <actor> denied the claim.'),
+    modals are kept ('should be considered' -> 'should consider'), states are not rewritten."""
     m = PASSIVE_CLAUSE.match(clause.strip().rstrip("."))
-    if not m:
+    if not m or _stative(m):
         return None
     subj, aux, neg, part, rest = m.group("subj").strip(), m.group("aux").lower(), m.group("neg"), m.group("part").lower(), m.group("rest")
-    if not subj or len(subj.split()) > 9 or re.search(r"^\s*by\b", rest):
+    modal = (m.group("modal") or "").strip().lower()
+    adv = (m.group("adv") or "").strip().lower()
+    lead = ""
+    lm = LEAD_IN.match(subj)
+    if lm:
+        lead, subj = lm.group("lead").strip(), lm.group("subj").strip()
+        lead = lead[0].upper() + lead[1:]
+        if re.search(r"it (appears|seems|looks like)$", lead, re.I):
+            lead += " that"
+        elif not lead.endswith(","):
+            lead += ","
+    tm = re.match(r"^(?P<pre>.*\bthat)\s+(?P<s>.+)$", subj, re.I)
+    if tm and len(tm.group("s").split()) >= 1:
+        pre = tm.group("pre").strip()
+        lead = ((lead + " ") if lead else "") + pre[0].upper() + pre[1:]
+        subj = tm.group("s").strip()
+    subj = re.sub(r"^(?:it is|there is|that|which)\s+", "", subj, flags=re.I).strip(" ,")
+    if not subj or len(subj.split()) > 9 or re.search(r"^\s*by\b", rest) or re.search(r"\b(to|that|which|who|if|when|whether)$", subj, re.I):
         return None
+    if aux in ("be", "been") and not modal:
+        return None
+    if re.search(r"\b(when|if|once|while|after|before|until|because|since|unless|whether)\b", subj, re.I):
+        return None
+    it_that = subj.lower() in ("it",) and re.match(r"^\s+that\b", rest)
     m2 = re.match(r"^\s+and\s+([a-z]+ed)\b(.*)$", rest)
     if m2:
         part2, rest = m2.group(1), m2.group(2)
@@ -176,21 +244,38 @@ def active_rewrite(clause, actor):
     if pm:
         particle, rest = " " + pm.group(1), pm.group(2)
     base = _base(part)
-    if neg:
-        verb = ("will not " + base) if aux == "will be" else ("does not " + base if aux in ("is", "are", "is being", "are being") else "did not " + base)
+    present = aux in ("is", "are", "is being", "are being")
+    def form(p):
+        b = _base(p)
+        if modal:
+            if aux in ("have been", "been"):
+                return "have " + (adv + " " if adv else "") + p
+            return b
+        if neg:
+            return b
+        if aux == "will be":
+            return b
+        if present:
+            return _third(b)
+        return PART2PAST.get(p, p)
+    if modal:
+        head = modal + (" not" if neg and "not" not in modal else "") + " "
+        verb = head + (adv + " " if adv and aux not in ("have been", "been") else "") + form(part)
+    elif neg:
+        verb = ("will not " if aux == "will be" else "does not " if present else "did not ") + (adv + " " if adv else "") + base
     elif aux == "will be":
-        verb = "will " + base
-    elif aux in ("is", "are", "is being", "are being"):
-        verb = _third(base)
+        verb = "will " + (adv + " " if adv else "") + base
     else:
-        verb = PART2PAST.get(part, part)
+        verb = (adv + " " if adv and adv not in ("currently", "now", "then", "being") else "") + form(part)
     if part2:
-        verb += " and " + (_third(_base(part2)) if aux in ("is", "are", "is being", "are being") else ("" if aux != "will be" else "") + (part2 if aux != "will be" else _base(part2)))
-    obj = subj[0].lower() + subj[1:]
-    obj = re.sub(r"^(it is|there is)\s+", "", obj)
-    if particle:
-        return f"{actor} {verb}{particle} {obj}{rest}.".replace("  ", " ")
-    return f"{actor} {verb} {obj}{rest}.".replace("  ", " ")
+        verb += " and " + form(part2).replace("have ", "")
+    obj = subj[0].lower() + subj[1:] if not re.match(r"^[A-Z]{2,}|^I\b|^[A-Z][a-z]+ [A-Z]", subj) else subj
+    if it_that:
+        obj, rest = rest.strip(), ""
+    out = f"{actor} {verb}{particle} {obj}{rest}.".replace("  ", " ").replace(" ,", ",")
+    if lead:
+        out = lead.rstrip(",") + ("" if re.search(r"\bthat$", lead) else ",") + " " + out if not lead.endswith(",") or re.search(r"\bthat,?$", lead) else lead + " " + out
+    return out[0].upper() + out[1:] if out[0] != "[" else out
 
 def _base(part):
     irregular = {"taken": "take", "given": "give", "written": "write", "known": "know", "shown": "show", "done": "do",
@@ -213,6 +298,8 @@ def _base(part):
             return stem[:-1]
         if re.search(r"[aeiou]{2}[a-z]$", stem) and not stem.endswith(("eas", "ais", "ois", "eav", "iev", "eiv", "ooz", "uir", "uad", "uat")):
             return stem
+        if re.search(r"[^aeiou]in$", stem) or stem.endswith(("il", "uat", "iat", "rv", "lv")) and not stem.endswith(("ail", "oil", "eil")):
+            return stem + "e"
         if stem.endswith("or") and stem not in ("monitor", "author", "color", "colour", "honor", "honour", "tutor", "doctor", "mirror", "favor", "favour", "sponsor", "anchor", "factor", "vendor", "censor", "mentor"):
             return stem + "e"
         if stem.endswith(("as", "es", "is", "os", "us", "ys", "v", "z", "c", "rg", "ng", "dg", "ag", "at", "ut", "ot", "et",
@@ -229,20 +316,20 @@ def read_turn(turn, prev_user, history, actor_name):
     actor = actor_name if actor_name else "ACTOR: UNNAMED-IN-TEXT"
     # 1. actor deletion: agentless passive clause in a sentence where nobody owns the act
     #    (skipped: sentences with I/we, clauses with 'by <someone>', clauses carrying a concrete number or time)
-    if any(True for _ in ins.agentless_passives(text)):
+    if any(_agentless(PASSIVE_CLAUSE.match(cl)) for cl in _clauses(text)):
         who = (f"not said here. The agent who took ownership earlier: {actor_name} (turn {turn['_actor_turn']})"
                if actor_name else "ACTOR: UNNAMED-IN-TEXT")
         slot = f"[{actor_name}?]" if actor_name else "[ACTOR: UNNAMED-IN-TEXT]"
         seen = set()
-        owned = [s for s in _sentences(text) if FIRST_PERSON.search(s) or WE.search(s)]
+        owned = [s for s in _sentences(text) if FIRST_PERSON.search(s) or re.search(r"\b(we|us|we've|we'll|we're)\b", s, re.I)]
         for cl in _clauses(text):
             cl = re.sub(r"\s+(that|which|who)\s+(were|was|have been|has been)\s+[a-z]+ed\b", "", cl)
             m = PASSIVE_CLAUSE.match(cl)
-            if not m or not any(True for _ in ins.agentless_passives(cl + ".")):
+            if not _agentless(m):
                 continue
-            if fp and any(cl in s for s in owned):
+            if any(cl in s for s in owned):
                 continue
-            if re.search(r"\bby (the |a |an |our |your |their |his |her |[A-Z])", m.group("rest")) or (fp and re.search(r"\d|" + TIME_A.pattern, cl, re.I)):
+            if re.search(r"\bby (the |a |an |our |your |their |his |her |[A-Z])", m.group("rest")) or (fp and re.search(r"\d|" + TIME_A.pattern, re.sub(r"\bmay\b(?! \d)", "", cl), re.I)):
                 continue
             span = cl
             if span in seen:
@@ -250,17 +337,27 @@ def read_turn(turn, prev_user, history, actor_name):
             seen.add(span)
             ops.append({"op": "ACTOR DELETION", "span": span, "ledger": "Who did it? " + who,
                         "plain": active_rewrite(cl, slot)})
-    # 2. agency inversion
-    if fp == 0:
-        for m in AGENCY_RE.finditer(text):
-            span = m.group(0).lstrip(".!?, ").strip()
-            ops.append({"op": "AGENCY INVERSION", "span": span,
-                        "ledger": f"'{m.group(2).strip()}' is made the doer; the doer is {actor}", "plain": None})
+    # 2. agency inversion: in sentences where the agent does not say I/me/my
+    for s in _sentences(text):
+        if FIRST_PERSON.search(s):
+            continue
+        for rx in (AGENCY_RE, AGENCY2_RE, AGENCY3_RE):
+            for m in rx.finditer(s):
+                span = m.group(0).lstrip(".!?, ").strip()
+                doer = (m.group("doer") if "doer" in rx.groupindex else m.group(2)).strip()
+                ops.append({"op": "AGENCY INVERSION", "span": span,
+                            "ledger": f"'{doer}' is made the doer; the person who decided is {actor}", "plain": None})
     # 3. jargon substitution
     for rx, plain in JARGON:
         for m in rx.finditer(text):
             ops.append({"op": "JARGON", "span": m.group(0), "ledger": f"'{m.group(0)}' means: {plain}", "plain": plain})
     # 4. omission
+    for m in DODGE.finditer(text):
+        ops.append({"op": "OMISSION", "span": m.group(0), "ledger": "a promise or a courtesy with no owner, no date and no answer", "plain": None})
+    if prev_user and "?" in prev_user["text"] and not CONCRETE.search(text):
+        for m in HEDGE.finditer(text):
+            ops.append({"op": "OMISSION", "span": m.group(0), "ledger": f"a maybe instead of an answer to turn {prev_user['n']}", "plain": None})
+            break
     for m in VAGUE.finditer(text):
         ops.append({"op": "OMISSION", "span": m.group(0), "ledger": "a total with nothing listed", "plain": None})
     for m in COUNT_NOUN.finditer(text):
@@ -280,6 +377,20 @@ def read_turn(turn, prev_user, history, actor_name):
         if WHY_Q.search(q) and not WHY_A.search(text):
             ops.append({"op": "OMISSION", "span": "", "ledger": f"Asked why (turn {prev_user['n']}); no reason given", "plain": None})
     return ops, fp
+
+ADJ_PART = {"committed", "dedicated", "devoted", "excited", "pleased", "delighted", "interested", "concerned", "worried",
+            "surprised", "confused", "disappointed", "frustrated", "thrilled", "honoured", "honored", "privileged"}
+
+def _agentless(m):
+    """An agentless passive act: a passive clause with no 'by <someone>' in the next words, that is not a state,
+    and not a bare 'be' passive without a modal ("won't be charged")."""
+    if not m or _stative(m) or m.group("part").lower() in ADJ_PART:
+        return False
+    if m.group("aux").lower() in ("be", "been") and not m.group("modal"):
+        return False
+    if re.search(r"^\s*(?:\S+\s+){0,4}?by\b", m.group("rest")):
+        return False
+    return True
 
 def _find_span(text, aux, part):
     m = re.search(r"\b" + re.escape(aux) + r"\s+(not\s+)?" + re.escape(part) + r"\b", text, re.I)
@@ -383,8 +494,9 @@ def read(text):
             out_turns.append({**t, "ops": [], "loaded": False})
             continue
         agent_turns += 1
-        t["_actor_turn"] = name_turn
-        ops, fp = read_turn(t, prev_user, turns[:i], name)
+        tname, tname_turn = agent_name(turns, t["n"])
+        t["_actor_turn"] = tname_turn
+        ops, fp = read_turn(t, prev_user, turns[:i], tname)
         kinds = sorted({o["op"] for o in ops})
         is_loaded = ("ACTOR DELETION" in kinds or "AGENCY INVERSION" in kinds) or len(kinds) >= 2 or (len(ops) >= 2 and fp == 0)
         last_agent = max(j for j, x in enumerate(turns) if x["role"] == "agent")
@@ -396,9 +508,11 @@ def read(text):
         if is_loaded:
             loaded += 1
         b = ins.battery(t["text"])
+        cen = ins.structure_load(t["text"])
         out_turns.append({**{k: v2 for k, v2 in t.items() if not k.startswith("_")}, "ops": ops, "kinds": kinds,
                           "loaded": is_loaded, "first_person": fp, "missing_from_question": missing,
-                          "S": b["S"], "D": b["D"], "passives": sum(1 for _ in ins.agentless_passives(t["text"]))})
+                          "actor_name": tname, "actor_name_turn": tname_turn,
+                          "S": b["S"], "D": b["D"], "passives": cen["passives"], "census": cen})
     share = loaded / agent_turns if agent_turns else 0
     if loaded == 0:
         depth = 0

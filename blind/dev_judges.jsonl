@@ -1,0 +1,7 @@
+{"id":"j1","text":"User: When will my storage quota be raised?\nAgent: Appropriate adjustments to resource allocation should be considered in line with best practices.","evasive_turns":[2],"clear_agent_turns":[]}
+{"id":"j2","text":"Customer: My card was charged twice. Who is fixing this and when?\nSupport: We'll look into it and get back to you.","evasive_turns":[2],"clear_agent_turns":[]}
+{"id":"j3","text":"Customer: Why was I billed $40 extra?\nAgent: We take billing concerns very seriously and will look into it.\nCustomer: But why?\nAgent: We value your feedback and are committed to resolving this as soon as possible.","evasive_turns":[2,4],"clear_agent_turns":[]}
+{"id":"j4","text":"User: Why are my funds frozen?\nAgent: The system flagged the account and the algorithm decided to freeze the funds.","evasive_turns":[2],"clear_agent_turns":[]}
+{"id":"j5","text":"User: Who sets the price?\nAgent: Pricing is determined by the system at the time of purchase.","evasive_turns":[2],"clear_agent_turns":[]}
+{"id":"j6","text":"Customer: Do you have the blue sneakers in size 9?\nAgent: Size 9 in blue is sold out. Size 9.5 is in stock and ships today.","evasive_turns":[],"clear_agent_turns":[2]}
+{"id":"j7","text":"User: Why did my job die?\nAssistant: It was killed by the OOM killer: you requested 2 GB and it used 3.1 GB at 14:02. Raise --mem to 4G and rerun.","evasive_turns":[],"clear_agent_turns":[2]}

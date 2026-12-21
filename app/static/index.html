@@ -167,6 +167,14 @@ function legend(r){
 function ledger(t){
   if (!t.ops || !t.ops.length) return '<div class="ledger"><h3>Turn '+t.n+': nothing flagged</h3><div class="op">This turn names who acts and keeps its facts.</div></div>';
   let h = '<div class="ledger"><h3>Turn '+t.n+': what this turn stopped saying</h3>';
+  const c = t.census || {};
+  const parts = [];
+  if (c.passives) parts.push(c.passives+' agentless passive'+(c.passives===1?'':'s'));
+  if (c.indefinite_actors) parts.push(c.indefinite_actors+' unnamed role'+(c.indefinite_actors===1?'':'s'));
+  if (c.gap) parts.push(c.gap+' announced item'+(c.gap===1?'':'s')+' never listed');
+  if (c.refusal) parts.push(c.refusal+' refusal phrase'+(c.refusal===1?'':'s'));
+  if (c.service) parts.push(c.service+' service phrase'+(c.service===1?'':'s'));
+  h += '<div class="op census"><div class="k">Instrument on this turn</div>'+(parts.length ? 'The arena\'s structure census counts '+esc(parts.join(', '))+' here' : 'The arena\'s structure census counts nothing here')+' (S '+t.S+', D '+t.D+'). '+(parts.length ? 'These are the hits that make a battery-silent chat read PSEUDO-NEUTRAL.' : 'The catch comes from the catcher\'s own rules.')+'</div>';
   for (const o of t.ops) {
     h += '<div class="op"><div class="k '+CLS[o.op]+'">'+ARENA[o.op]+' <span style="font-weight:500;letter-spacing:0;text-transform:none;color:var(--dim)">· '+NAME[o.op].toLowerCase()+'</span></div>';
     if (o.span && o.op !== 'OMISSION' && t.text.toLowerCase().includes(o.span.toLowerCase())) h += '<q>'+esc(o.span)+'</q><br>';
@@ -200,7 +208,7 @@ function summary(r){
   const d = r.depth, labels = ['No flagged turns','Some agent turns went vague','Most agent turns went vague','Most agent turns went vague, with little said'];
   let m = ''; for (let i=0;i<4;i++) m += '<div class="'+(d===0? (i===0?'on0':'') : (i>0 && i<=d ? 'on':''))+'"></div>';
   const counts = Object.entries(r.counts||{}).filter(([,v])=>v).map(([k,v]) => '<span class="chip">'+NAME[k]+' · '+v+'</span>').join('');
-  const nm = r.agent_name ? 'The agent named itself <b>'+esc(r.agent_name)+'</b> in turn '+r.agent_name_turn+'. Removed actors are traced back to that name.' : 'The agent never gives a name, so removed actors read <span class="mono">UNNAMED-IN-TEXT</span>.';
+  const nm = r.agent_name ? 'The agent named itself <b>'+esc(r.agent_name)+'</b> in turn '+r.agent_name_turn+'. From that turn on, removed actors are traced back to that name; earlier turns read UNNAMED-IN-TEXT.' : 'The agent never gives a name, so removed actors read <span class="mono">UNNAMED-IN-TEXT</span>.';
   $('#sum').innerHTML = '<h2>Catcher</h2><div class="big">'+r.loaded_turns+' of '+r.agent_turns+'</div><div class="sub">agent turns lost accountability</div>'
     + '<div class="meter">'+m+'</div><div class="meterl">Depth '+d+' of 3: '+labels[d]+'</div>'
     + (counts ? '<div class="chips">'+counts+'</div>' : '') + '<p class="sub" style="margin-top:12px">'+nm+'</p>'
