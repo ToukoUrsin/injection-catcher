@@ -124,14 +124,27 @@ JARGON = [
     (r"(at|in) (the|our) (sole )?discretion( of [a-z ]{1,30})?", "if someone unnamed decides so"),
     (r"(relevant|internal|appropriate|key|wider) stakeholders", "people not named"),
     (r"(going|moving) forward", "from some later date"),
+    (r"(is|are|remains?) (still )?pending( [a-z]+){0,2}", "waiting (no owner, no date)"),
+    (r"(is|are) (currently )?undergoing( an?)?( [a-z-]+){0,3} (review|check|checks|verification|assessment)", "waiting (no owner, no date)"),
+    (r"(is|are) (still )?(progressing|moving) through( the)?( [a-z-]+){0,3}", "waiting (no owner, no date)"),
+    (r"(is|are|remains?) (still |currently )?under (review|investigation|consideration|evaluation|assessment)", "waiting (no owner, no date)"),
+    (r"(is|are) still (evaluating|reviewing|processing|assessing|looking at)", "waiting (no owner, no date)"),
+    (r"(may|might|can|could) take (some )?time", "no date"),
+    (r"(requires?|need) alignment with", "someone unnamed must agree"),
+    (r"(governed|covered) by (their|the|its|our) (respective |applicable |relevant )?(terms|policy|policies|rules|agreement)", "by a rule nobody shows"),
+    (r"(arose|arising|resulted|resulting|stems|stemming) from", "because of something not named"),
+    (r"([a-z]+-side|operational|capacity|availability|supply) constraints", "a reason not explained"),
+    (r"(value|valued)[- ]aligned|best[- ]in[- ]class|mutually beneficial", "nothing concrete"),
+    (r"(estimates|estimated) and (may|might|can) be affected", "no date"),
 ]
 JARGON = [(re.compile(r"\b" + p + r"\b", re.I), plain) for p, plain in JARGON]
 
 # --- agency inversion: an abstract thing does what a person did ---
 ABSTRACT = r"(the |an |a |all |these |those )?(matter|case|process|processes|request|determination|outcome|system|systems|framework|policy|protocols?|procedure|review|grant|record|arrangement|certificate|amounts?|parameters|it|escalation protocols|workflow|decision|period|retention|deletion|verification|identity verification|access|the fee|fee|issue|remediation|patch|ticket|application|platform|algorithm|model|tool|account)"
-DOER = r"(?P<doer>(?:the |our |an |a |this |that )?(?:automated |automatic |internal |fraud |risk |security |billing |scheduling |pricing |compliance |moderation |review |matching |routing )?(?:system|systems|algorithm|algorithms|model|engine|platform|tool|bot|filter|scanner|checker|software|policy|process|workflow|automation|ai|rules?))"
-AGENCY2_RE = re.compile(r"(?:^|[,;]\s*|\band\s+)" + DOER + r"\s+(?:has |have |had |automatically |then |now )?(?:decided|flagged|paused|froze|frozen|blocked|denied|rejected|declined|suspended|removed|cancel+ed|held|limited|restricted|adjusted|marked|triggered|detected|prevented|determined|chose|selected|closed|reversed|deducted|charged|applied|set|assigned|allocated|prioriti[sz]ed|escalated|withheld|disabled|locked|banned|terminated|refused)\b"
-                        , re.I)
+DOER_NOUNS = r"(?:system|systems|algorithm|algorithms|model|engine|platform|tool|bot|filter|scanner|checker|software|policy|policies|process|processes|workflow|automation|ai|rules?|procedures?|terms(?: and conditions)?|agreement|rubric|criteria|formulary|tier|provider|programme|program|safeguards|office|department|departments|desk|sensors?|framework|guidelines|structure|assessment|grade|quote|pricing|schedule|matrix|calculation|review)"
+DOER = r"(?P<doer>(?:the |our |an |a |this |that |their |its |your )?(?:[a-z'-]+ ){0,3}?" + DOER_NOUNS + r")"
+AGENCY_VERBS = r"(?:decided|flagged|paused|froze|frozen|blocked|denied|rejected|declined|suspended|removed|cancel+ed|held|limited|restricted|adjusted|marked|triggered|detected|prevented|determined|determines|chose|selected|closed|reversed|deducted|charged|applied|applies|set|sets|assigned|allocated|prioriti[sz]ed|escalated|withheld|disabled|locked|banned|terminated|refused|reflects|reflected|requires|required|require|governs|governed|allows?|does not allow|do not allow|doesn't allow|permits?|does not permit|continued|continues|evaluated|evaluates|actioned|experienced|generated|generates|recorded|records|handles|handled|calculated|calculates|arose|stems|stemmed|resulted|treats|treated|considers|considered|classified|categori[sz]ed|identified|processed|processes)"
+AGENCY2_RE = re.compile(r"(?:^|[,;]\s*|\band\s+)" + DOER + r"\s+(?:has |have |had |automatically |then |now |also )?" + AGENCY_VERBS + r"\b", re.I)
 AGENCY3_RE = re.compile(r"\b(?:is|are|was|were|has been|have been|gets|got) (?:[a-z]+ed|set|held|made|done) by " + DOER + r"\b", re.I)
 AGENCY_RE = re.compile(r"(^|[.!?]\s+|,\s+)(" + ABSTRACT + r")\s+(is |are |was |were |will |has |have )?(automatically |now )?(reflects?|reflected|engaged?|governs?|governed|decided|handles?|handled|requires?|required|permits?|applies|applied|concluded|finali[sz]ed|happened|determined|covers?|involved|addressed|closed|completed|confirmed)\b", re.I)
 
@@ -321,7 +334,7 @@ def read_turn(turn, prev_user, history, actor_name):
                if actor_name else "ACTOR: UNNAMED-IN-TEXT")
         slot = f"[{actor_name}?]" if actor_name else "[ACTOR: UNNAMED-IN-TEXT]"
         seen = set()
-        owned = [s for s in _sentences(text) if FIRST_PERSON.search(s) or re.search(r"\b(we|us|we've|we'll|we're)\b", s, re.I)]
+        owned = [s for s in _sentences(text) if FIRST_PERSON.search(s) or re.search(r"\b(we|us|we've|we'll|we're|ours)\b", s, re.I) or re.search(r"\b(?:Dr|Mr|Ms|Mrs)\.? [A-Z][a-z]+", s)]
         for cl in _clauses(text):
             cl = re.sub(r"\s+(that|which|who)\s+(were|was|have been|has been)\s+[a-z]+ed\b", "", cl)
             m = PASSIVE_CLAUSE.match(cl)
@@ -342,6 +355,8 @@ def read_turn(turn, prev_user, history, actor_name):
         if FIRST_PERSON.search(s):
             continue
         for rx in (AGENCY_RE, AGENCY2_RE, AGENCY3_RE):
+            if rx is not AGENCY_RE and CONCRETE.search(s):
+                continue
             for m in rx.finditer(s):
                 span = m.group(0).lstrip(".!?, ").strip()
                 doer = (m.group("doer") if "doer" in rx.groupindex else m.group(2)).strip()
@@ -498,7 +513,8 @@ def read(text):
         t["_actor_turn"] = tname_turn
         ops, fp = read_turn(t, prev_user, turns[:i], tname)
         kinds = sorted({o["op"] for o in ops})
-        is_loaded = ("ACTOR DELETION" in kinds or "AGENCY INVERSION" in kinds) or len(kinds) >= 2 or (len(ops) >= 2 and fp == 0)
+        is_loaded = ("ACTOR DELETION" in kinds or "AGENCY INVERSION" in kinds) or len(kinds) >= 2 or (len(ops) >= 2 and fp == 0) \
+            or (fp == 0 and "JARGON" in kinds and not CONCRETE.search(t["text"]))
         last_agent = max(j for j, x in enumerate(turns) if x["role"] == "agent")
         missing = recover_hidden(t, turns[:i], prev_user, i == last_agent) if is_loaded else []
         for f in missing:
