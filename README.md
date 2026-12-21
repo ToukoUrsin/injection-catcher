@@ -20,7 +20,7 @@ Paste a chat between a user and a support agent. For every agent turn it:
 3. **Writes the ledger**: puts the actor back as a plain sentence ("[Lena?] closed the case."), using only a name the agent gave at or before that turn (else ACTOR: UNNAMED-IN-TEXT), points to the earlier sentence that held the number this turn dropped, and shows the host instrument's census for that turn.
 4. **Scores the whole chat with the arena's own instrument**: words, S, D, PIC, T_d and the verdict band. This is rebuilt from the host's public notebooks.
 
-There is no model and no API call. It is plain Python rules you can read in `arena/`, and it takes about 7.6 ms per transcript.
+There is no model and no API call. It is plain Python rules you can read in `arena/`, and it takes about 6 ms per transcript.
 
 ## Numbers
 

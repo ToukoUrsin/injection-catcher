@@ -71,6 +71,7 @@ n = {
         "rows": inst["rows"], "exact": inst["match"]["all_fields"], "fields": ["words", "S", "D", "pic", "td", "status"],
         "majority_baseline_pct": 62.6, "printed_subset_baseline_pct": 67.8,
         "ms_per_transcript": round(inst["ms_per_transcript"], 1), "classic_public_lb": "1.00000",
+        "classic_public_lb_team": "Touko Ursin", "classic_public_lb_submission": 59391487,
         "calibration_pass": sum(1 for x in inst["calibration"].values() if x),
     },
     **{k: v2[k] for k in ("turns", "depth", "actor", "restorations", "recovery", "ops", "catcher_ms_per_transcript", "real")},

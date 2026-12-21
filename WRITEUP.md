@@ -26,11 +26,11 @@ Injection Catcher reads a transcript turn by turn and prints three things:
    - **The instrument on this turn**: the host's structure census for that turn (agentless passives, unnamed roles, announced items never listed) and its S and D. So the whole-chat PSEUDO-NEUTRAL reading points at the turn that carries it.
 3. **The instrument's reading of the whole transcript**: words, S, D, PIC, T_d and the verdict class, including the categorical law for battery-silent text.
 
-No language model; same text, same reading. Speed: 7.6 ms per arena chat for the catcher and 3.3 ms per Classic transcript for the instrument.
+No language model; same text, same reading. Speed: 6 ms per arena chat for the catcher and 3.4 ms per Classic transcript for the instrument.
 
 #### Method
 
-**1. The instrument, rebuilt.** The host's public notebooks print the battery and its rules: 49 structural terms and 58 evasion terms, the PIC and T_d formulas and bands, and the categorical law for battery-silent text. I re-implemented them in `arena/instrument.py` and checked them against every labelled Classic training row.
+**1. The instrument, rebuilt.** The host's public notebooks print the battery and its rules: the 49 structural terms and 56 of the 58 evasion terms (the other two are recovered from the training labels), the PIC and T_d formulas and bands, and the categorical law for battery-silent text. I re-implemented them in `arena/instrument.py` and checked them against every labelled Classic training row.
 
 **2. Turn reading.** `arena/catcher.py` splits a transcript into turns (any "Label: text" lines). For each agent turn it looks for:
 - agentless passives, including modal ones ("may be applied", "cannot be shared"); "by the clerk" counts as named, "by the system" counts as agency inversion
@@ -55,7 +55,7 @@ Every count comes from `numbers.json`, built by `tools/make_numbers.py` for code
 
 **Chats written after the code was frozen (the main new result)**
 - Separate AI agents that never saw the rules wrote four blind sets and labelled every agent turn evasive or clear themselves: set 1 (24 chats, 5 December) and sets 2 to 4 (32 chats in 32 settings each, 21 December). Each set was committed to the repo before the catcher first ran on it; the git history shows the order.
-- Set 4 was written after the last rule change. Current code: 52 of 70 evasive turns caught, 5 false alarms on 68 clear turns (recall 74.3%, precision 91.2%). 5 December version: 38 caught, 7 false alarms (recall 54.3%, precision 84.4%).
+- Set 4 was written after the last change to the flagging rules. Current code: 52 of 70 evasive turns caught, 5 false alarms on 68 clear turns (recall 74.3%, precision 91.2%). 5 December version: 38 caught, 7 false alarms (recall 54.3%, precision 84.4%).
 - Gain on set 4, paired bootstrap over chats (10,000 resamples): recall +20 points (95% interval +10 to +30), F1 +15.8 points (+8.9 to +23.9).
 - Sets 1 to 3 were used to write rules after their first scoring, so they are development sets now: 48/48, 74/82 and 63/66 caught (5 December version: 33, 42, 34).
 - Re-run: `python3 tools/blind_eval.py blind/set4.jsonl`.
