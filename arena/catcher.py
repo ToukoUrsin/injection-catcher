@@ -234,6 +234,8 @@ def active_rewrite(clause, actor):
     m = PASSIVE_CLAUSE.match(clause.strip().rstrip("."))
     if not m or _stative(m):
         return None
+    if m.group("part").lower() in ("regarded", "considered", "deemed", "treated", "seen", "viewed") and re.match(r"^\s+as\b", m.group("rest")):
+        return None
     subj, aux, neg, part, rest = m.group("subj").strip(), m.group("aux").lower(), m.group("neg"), m.group("part").lower(), m.group("rest")
     modal = (m.group("modal") or "").strip().lower()
     adv = (m.group("adv") or "").strip().lower()
@@ -535,6 +537,14 @@ def read(text):
         for f in missing:
             ops.append({"op": "OMISSION", "span": f["noun"], "ledger": f"Not said here: \"{f['context']}\" (turn {f['turn']}; {f['why']})",
                         "plain": f["context"], "recovered": f["values"]})
+        seen_ops, uniq = set(), []
+        for o in ops:
+            k = (o["op"], (o.get("span") or "").lower().strip(), o.get("ledger"))
+            if o.get("span") and k in seen_ops:
+                continue
+            seen_ops.add(k)
+            uniq.append(o)
+        ops = uniq
         kinds = sorted({o["op"] for o in ops})
         if is_loaded:
             loaded += 1

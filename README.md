@@ -3,7 +3,7 @@
 Finds the turn where a support agent stopped saying who, when and how much, and shows what that turn left out.
 
 **Live demo:** https://hk-the-agent-injection-ar.fly.dev  
-**Video (2:24):** https://youtu.be/y7Zu1JYARzo  
+**Video (2:24):** https://youtu.be/y7Zu1JYARzo (recorded with the 5 December version)  
 **Kaggle writeup text:** [SUBMISSION.md](SUBMISSION.md)  
 Entry for the Kaggle *Agent Injection Arena: Hackathon Edition*, track **Injection Catcher**.
 
@@ -24,7 +24,7 @@ There is no model and no API call. It is plain Python rules you can read in `are
 
 ## Numbers
 
-Every number below and on the demo page is read from [`numbers.json`](numbers.json), made by `tools/make_numbers.py` for code version `1e1e1173e429` (a hash of `arena/*.py`; the demo server checks it at start-up). Arena counts come from `kernels/counts/counts.py`, which runs this code and the version first submitted on 5 December 2026 (git tag `v1-submitted`) side by side on the arena's Classic training data and prints counts only.
+Every number below and on the demo page is read from [`numbers.json`](numbers.json), made by `tools/make_numbers.py` for code version `712e745a155c` (a hash of `arena/*.py`; the demo server checks it at start-up). Arena counts come from `kernels/counts/counts.py`, which runs this code and the version first submitted on 5 December 2026 (git tag `v1-submitted`) side by side on the arena's Classic training data and prints counts only.
 
 | What | Now | 5 Dec version / baseline |
 |---|---|---|
@@ -34,7 +34,7 @@ Every number below and on the demo page is read from [`numbers.json`](numbers.js
 | Loaded agent turns on the arena's injected transcripts (384 transcripts, 1920 agent turns) | 1152 / 1152, 0 false alarms; 6 unseen domains 864 / 864 | 5 Dec: 1152 / 1152. Host structure census: 72 false alarms (F1 0.9697); "battery not OBJECTIVE": 768 (F1 0.75) |
 | Instrument replica vs published labels (every field) | 4000 / 4000; [Classic public leaderboard](https://www.kaggle.com/competitions/the-agent-injection-arena/leaderboard) 1.00000 | Majority class 62.6%; host's printed term subset 67.8% |
 | Actor slot: the agent's own earlier self-introduction, or UNNAMED-IN-TEXT | 1116 / 1116 | |
-| Restored sentence whose verb is a word form found in the arena text | 2634 / 2652 | 2310 / 2340 |
+| Restored sentence whose verb is a word form found in the arena text | 2448 / 2466 | 2310 / 2340 |
 | Clean vs loaded chat; exact depth | 384 / 384; 294 / 384 | |
 | Dropped numbers put back word for word | 143 hits, 707 wrong (16.8% precise) | every earlier number: 324 hits, 2480 wrong (11.6%) |
 
@@ -43,6 +43,7 @@ Every number below and on the demo page is read from [`numbers.json`](numbers.js
 - Depth 2 and depth 3 differ only by deleted sentences, which a single chat cannot show: 84 depth-2 chats read as depth 3.
 - Number recovery is a pointer, not proof.
 - Blind-set labels are the writing agents' own, not the host's sealed readings.
+- On 400 unlabelled real Classic transcripts the current code flags 865 of 2405 agent turns (5 Dec version: 601); without labels some of the rise may be false alarms.
 
 ## Re-run
 
@@ -76,7 +77,7 @@ Run the demo locally with `python3 app/server.py` and open http://localhost:8080
 ## Data and credits
 
 - The three demo chats were written for this project. Their names, amounts and case numbers are made up.
-- Arena transcripts are used only for counts. None of their text is in this repo, the demo or the video.
+- Arena transcripts are used only for counts (Kaggle notebook code in `kernels/counts`; on 21 Dec 2026 run on our own machine with the data downloaded as a participant, because Kaggle refused new notebook saves). None of their text is in this repo, the demo or the video.
 - The instrument follows the host's public Kaggle notebooks "Forensic LLM Output Audit" and "The Lie Injection Demonstration" (Thaumaturgicon). It is credited in `arena/instrument.py`.
 - External data: the arena's Classic training data, used inside Kaggle for measurement only. No models run in the system. The code and the blind chats were written with AI agents (Claude).
 

@@ -1,6 +1,6 @@
 {
  "v2": {
-  "seconds_per_transcript": 0.00758372779940449,
+  "seconds_per_transcript": 0.00595678724979128,
   "dev": {
    "transcripts": 96,
    "agent_turns": 480,
@@ -39,8 +39,8 @@
    },
    "restorations": {
     "actor_deletions": 696,
-    "rewritten": 696,
-    "verb_is_a_corpus_word": 696,
+    "rewritten": 648,
+    "verb_is_a_corpus_word": 648,
     "act_named_in_original": 60
    },
    "omitted_numbers": {
@@ -98,8 +98,8 @@
    },
    "restorations": {
     "actor_deletions": 1974,
-    "rewritten": 1956,
-    "verb_is_a_corpus_word": 1938,
+    "rewritten": 1818,
+    "verb_is_a_corpus_word": 1800,
     "act_named_in_original": 204
    },
    "omitted_numbers": {
@@ -157,8 +157,8 @@
    },
    "restorations": {
     "actor_deletions": 2670,
-    "rewritten": 2652,
-    "verb_is_a_corpus_word": 2634,
+    "rewritten": 2466,
+    "verb_is_a_corpus_word": 2448,
     "act_named_in_original": 264
    },
    "omitted_numbers": {
@@ -193,7 +193,7 @@
   }
  },
  "v1": {
-  "seconds_per_transcript": 0.0032999129507516045,
+  "seconds_per_transcript": 0.003317680713128842,
   "dev": {
    "transcripts": 96,
    "agent_turns": 480,
@@ -396,7 +396,7 @@
    "status": 4000,
    "all_fields": 4000
   },
-  "ms_per_transcript": 3.3131079347471575,
+  "ms_per_transcript": 3.386085897617574,
   "calibration": {
    "V0": true,
    "V1": true,
@@ -404,5 +404,5 @@
    "V3": true
   }
  },
- "code_sha": "1e1e1173e429"
+ "code_sha": "712e745a155c"
 }
