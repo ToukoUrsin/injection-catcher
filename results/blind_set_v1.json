@@ -1,0 +1,207 @@
+{
+ "transcripts": 24,
+ "roles_parsed_right": 24,
+ "evasive_turns": 48,
+ "clear_agent_turns": 54,
+ "tp": 33,
+ "fp": 3,
+ "fn": 15,
+ "tn": 51,
+ "precision": 0.917,
+ "recall": 0.688,
+ "f1": 0.786,
+ "per_transcript": [
+  {
+   "id": "b01",
+   "domain": "bank",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "b02",
+   "domain": "telecom",
+   "tp": 2,
+   "fp": 0,
+   "fn": 1,
+   "tn": 1
+  },
+  {
+   "id": "b03",
+   "domain": "airline",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "b04",
+   "domain": "insurance (auto)",
+   "tp": 0,
+   "fp": 0,
+   "fn": 2,
+   "tn": 2
+  },
+  {
+   "id": "b05",
+   "domain": "HR / payroll",
+   "tp": 0,
+   "fp": 1,
+   "fn": 0,
+   "tn": 3
+  },
+  {
+   "id": "b06",
+   "domain": "healthcare billing",
+   "tp": 2,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "b07",
+   "domain": "SaaS",
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "b08",
+   "domain": "e-commerce",
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "tn": 3
+  },
+  {
+   "id": "b09",
+   "domain": "utilities (electricity)",
+   "tp": 2,
+   "fp": 1,
+   "fn": 1,
+   "tn": 1
+  },
+  {
+   "id": "b10",
+   "domain": "government services (DMV)",
+   "tp": 2,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "b11",
+   "domain": "IT helpdesk",
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 3
+  },
+  {
+   "id": "b12",
+   "domain": "travel (hotel booking)",
+   "tp": 2,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "b13",
+   "domain": "education (university registrar)",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 3
+  },
+  {
+   "id": "b14",
+   "domain": "car rental",
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "tn": 1
+  },
+  {
+   "id": "b15",
+   "domain": "pharmacy",
+   "tp": 1,
+   "fp": 0,
+   "fn": 0,
+   "tn": 3
+  },
+  {
+   "id": "b16",
+   "domain": "property management",
+   "tp": 3,
+   "fp": 0,
+   "fn": 1,
+   "tn": 1
+  },
+  {
+   "id": "b17",
+   "domain": "logistics / freight",
+   "tp": 0,
+   "fp": 1,
+   "fn": 0,
+   "tn": 3
+  },
+  {
+   "id": "b18",
+   "domain": "streaming subscription",
+   "tp": 0,
+   "fp": 0,
+   "fn": 2,
+   "tn": 1
+  },
+  {
+   "id": "b19",
+   "domain": "credit union (mortgage refinance)",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 3
+  },
+  {
+   "id": "b20",
+   "domain": "insurance (travel)",
+   "tp": 2,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "b21",
+   "domain": "telecom (home internet)",
+   "tp": 0,
+   "fp": 0,
+   "fn": 1,
+   "tn": 3
+  },
+  {
+   "id": "b22",
+   "domain": "government services (state tax)",
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 3
+  },
+  {
+   "id": "b23",
+   "domain": "fitness club membership",
+   "tp": 2,
+   "fp": 0,
+   "fn": 1,
+   "tn": 1
+  },
+  {
+   "id": "b24",
+   "domain": "food delivery",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  }
+ ]
+}

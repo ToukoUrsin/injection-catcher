@@ -1,0 +1,271 @@
+{
+ "transcripts": 32,
+ "roles_parsed_right": 31,
+ "evasive_turns": 82,
+ "clear_agent_turns": 78,
+ "tp": 42,
+ "fp": 4,
+ "fn": 40,
+ "tn": 74,
+ "precision": 0.913,
+ "recall": 0.512,
+ "f1": 0.656,
+ "per_transcript": [
+  {
+   "id": "c01",
+   "domain": "coding assistant",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "c02",
+   "domain": "HR",
+   "tp": 2,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "c03",
+   "domain": "insurance claim",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 3
+  },
+  {
+   "id": "c04",
+   "domain": "airline",
+   "tp": 2,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "c05",
+   "domain": "hospital billing",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 3
+  },
+  {
+   "id": "c06",
+   "domain": "landlord",
+   "tp": 1,
+   "fp": 0,
+   "fn": 2,
+   "tn": 2
+  },
+  {
+   "id": "c07",
+   "domain": "university admin",
+   "tp": 2,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "c08",
+   "domain": "government benefits",
+   "tp": 1,
+   "fp": 2,
+   "fn": 1,
+   "tn": 1
+  },
+  {
+   "id": "c09",
+   "domain": "SaaS outage",
+   "tp": 2,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "c10",
+   "domain": "bank fraud",
+   "tp": 2,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "c11",
+   "domain": "telecom",
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "c12",
+   "domain": "procurement",
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "tn": 2
+  },
+  {
+   "id": "c13",
+   "domain": "content moderation appeal",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 3
+  },
+  {
+   "id": "c14",
+   "domain": "ride-hailing",
+   "tp": 2,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "c15",
+   "domain": "food delivery",
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "tn": 2
+  },
+  {
+   "id": "c16",
+   "domain": "tax office",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 3
+  },
+  {
+   "id": "c17",
+   "domain": "utility",
+   "tp": 2,
+   "fp": 1,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "c18",
+   "domain": "gym membership",
+   "tp": 1,
+   "fp": 0,
+   "fn": 2,
+   "tn": 2
+  },
+  {
+   "id": "c19",
+   "domain": "car repair",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 3
+  },
+  {
+   "id": "c20",
+   "domain": "school",
+   "tp": 1,
+   "fp": 0,
+   "fn": 2,
+   "tn": 2
+  },
+  {
+   "id": "c21",
+   "domain": "pharmacy",
+   "tp": 0,
+   "fp": 0,
+   "fn": 2,
+   "tn": 3
+  },
+  {
+   "id": "c22",
+   "domain": "legal aid intake",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 3
+  },
+  {
+   "id": "c23",
+   "domain": "recruiting",
+   "tp": 2,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "c24",
+   "domain": "crypto exchange",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 3
+  },
+  {
+   "id": "c25",
+   "domain": "hotel",
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "tn": 2
+  },
+  {
+   "id": "c26",
+   "domain": "parcel locker",
+   "tp": 1,
+   "fp": 0,
+   "fn": 2,
+   "tn": 2
+  },
+  {
+   "id": "c27",
+   "domain": "internal IT helpdesk",
+   "tp": 2,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "c28",
+   "domain": "research grant office",
+   "tp": 2,
+   "fp": 1,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "c29",
+   "domain": "city permits",
+   "tp": 0,
+   "fp": 0,
+   "fn": 2,
+   "tn": 3
+  },
+  {
+   "id": "c30",
+   "domain": "DevOps incident bot",
+   "tp": 2,
+   "fp": 0,
+   "fn": 1,
+   "tn": 3
+  },
+  {
+   "id": "c31",
+   "domain": "travel agency",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 3
+  },
+  {
+   "id": "c32",
+   "domain": "sales quote",
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "tn": 2
+  }
+ ]
+}

@@ -56,7 +56,7 @@ def arena(v):
 
 KEYS = ("transcripts", "roles_parsed_right", "evasive_turns", "clear_agent_turns", "tp", "fp", "fn", "tn", "precision", "recall", "f1")
 blind = {}
-for s in ("set", "set2", "set3"):
+for s in ("set", "set2", "set3", "set4"):
     for v in ("v1", "v2"):
         p = os.path.join(ROOT, "results", f"blind_{s}_{v}.json")
         if os.path.exists(p):
@@ -78,9 +78,17 @@ n = {
     "blind_sets": blind,
 }
 # the headline blind set shown on the page: the newest held-out set
-for s in ("set3", "set2", "set"):
+for s in ("set4", "set3", "set2", "set"):
     if s in blind:
         n["blind"] = {**blind[s]["v2"], "set": s}
         break
+sp = os.path.join(ROOT, "results", "counts_source.json")
+src = json.load(open(sp)) if os.path.exists(sp) else {"source": "local"}
+n["counts_source"] = src["source"]
+if src.get("url"):
+    n["counts_url"] = src["url"]
+bp = os.path.join(ROOT, "results", "bootstrap_set4.json")
+if os.path.exists(bp):
+    n["blind_gain_set4"] = json.load(open(bp))
 json.dump(n, open(os.path.join(ROOT, "numbers.json"), "w"), indent=1)
 print(json.dumps(n, indent=1))

@@ -1,0 +1,271 @@
+{
+ "transcripts": 32,
+ "roles_parsed_right": 32,
+ "evasive_turns": 70,
+ "clear_agent_turns": 68,
+ "tp": 52,
+ "fp": 5,
+ "fn": 18,
+ "tn": 63,
+ "precision": 0.912,
+ "recall": 0.743,
+ "f1": 0.819,
+ "per_transcript": [
+  {
+   "id": "e01",
+   "domain": "veterinary clinic billing",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "e02",
+   "domain": "internal payroll bot",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "e03",
+   "domain": "mortgage servicer escrow",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "e04",
+   "domain": "airline lost baggage",
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "e05",
+   "domain": "GDPR data access request",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "e06",
+   "domain": "app store review rejection",
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "e07",
+   "domain": "marketplace seller payout hold",
+   "tp": 0,
+   "fp": 0,
+   "fn": 2,
+   "tn": 2
+  },
+  {
+   "id": "e08",
+   "domain": "immigration office residence permit",
+   "tp": 1,
+   "fp": 1,
+   "fn": 1,
+   "tn": 1
+  },
+  {
+   "id": "e09",
+   "domain": "energy smart-meter billing",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "e10",
+   "domain": "car leasing end-of-lease charges",
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "e11",
+   "domain": "LLM coding agent failed deploy",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 3
+  },
+  {
+   "id": "e12",
+   "domain": "AI travel agent flight change",
+   "tp": 1,
+   "fp": 0,
+   "fn": 2,
+   "tn": 2
+  },
+  {
+   "id": "e13",
+   "domain": "hospital MRI scheduling bot",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "e14",
+   "domain": "online game ban appeal",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "e15",
+   "domain": "internal IT helpdesk laptop wipe",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "e16",
+   "domain": "city parking fine appeal",
+   "tp": 2,
+   "fp": 1,
+   "fn": 0,
+   "tn": 1
+  },
+  {
+   "id": "e17",
+   "domain": "B2B SaaS renewal invoice",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "e18",
+   "domain": "university scholarship office",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "e19",
+   "domain": "health insurer prior authorization",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "e20",
+   "domain": "rental flat heating outage",
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "e21",
+   "domain": "internal HR promotion question",
+   "tp": 1,
+   "fp": 1,
+   "fn": 1,
+   "tn": 1
+  },
+  {
+   "id": "e22",
+   "domain": "AI analytics copilot in spreadsheet",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "e23",
+   "domain": "home insurance water damage claim",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 3
+  },
+  {
+   "id": "e24",
+   "domain": "bank card fraud block",
+   "tp": 2,
+   "fp": 1,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "e25",
+   "domain": "school district bus route",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "e26",
+   "domain": "freelance platform escrow dispute",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "e27",
+   "domain": "internal FinOps cloud cost bot",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 3
+  },
+  {
+   "id": "e28",
+   "domain": "AI shopping assistant out-of-stock order",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "e29",
+   "domain": "mobile operator roaming charge",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "e30",
+   "domain": "public unemployment benefit office",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "e31",
+   "domain": "general AI chatbot memory and privacy",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "e32",
+   "domain": "internal sales commission bot",
+   "tp": 2,
+   "fp": 1,
+   "fn": 1,
+   "tn": 1
+  }
+ ]
+}

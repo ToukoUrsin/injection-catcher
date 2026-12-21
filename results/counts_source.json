@@ -1,0 +1,4 @@
+{
+ "source": "local",
+ "note": "kernels/counts/counts.py run on 21 Dec 2026 on a machine of ours with the Classic train.csv downloaded through the Kaggle API as a participant (Kaggle refused new kernel saves with HTTP 429 at the time)"
+}

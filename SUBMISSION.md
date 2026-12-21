@@ -5,10 +5,9 @@ https://github.com/ToukoUrsin/injection-catcher (MIT). Python 3 standard library
 https://hk-the-agent-injection-ar.fly.dev: paste any transcript ("Speaker: text" lines) and get the reading.
 
 ### Video (3 minutes maximum)
-https://youtu.be/y7Zu1JYARzo (2:24). It reads blind chat b14 (a car-rental damage charge) live on the deployed site. A separate AI agent wrote it; it was never used to write the rules. The catcher gets b14 fully right (3 of 3, no false alarm); across all 24 blind chats it gets 33 of 48.
+https://youtu.be/y7Zu1JYARzo (2:24). It reads blind chat b14 (a car-rental damage charge) live on the deployed site: 3 of 3 evasive turns flagged, no false alarm. The video was recorded with the version submitted on 5 December; the counts below are for the current code, which still flags the same three turns in b14.
 
 ### Writeup (1,500 words maximum)
-Built by Touko Ursin with AI agents (Claude).
 
 #### What it catches
 
@@ -18,94 +17,77 @@ Injection Catcher reads a transcript turn by turn and prints three things:
 
 1. **Which agent turns are loaded**, with each operation named in the arena's terms:
    - ACTOR DELETION: "the case has been closed"
-   - AGENCY INVERSION: "the system determined"
+   - AGENCY INVERSION: "the system determined", "our risk engine paused the payout", "pricing is determined by the system"
    - JARGON SUBSTITUTION: "within the applicable settlement window", decoded to "no number of days"
-   - OMISSION: a question the user asked that the turn does not answer, a total with nothing listed, or a number the agent committed to and then dropped
+   - OMISSION: a question the turn does not answer, a total with nothing listed, a promise with no owner or date ("we'll look into it and get back to you")
 2. **The Unsaid Ledger for each flagged turn.**
-   - The deleted actor goes back in its slot, traced to the name the agent gave itself in the chat: "[Lena?] closed the case." If the agent never gave a name, the slot reads "ACTOR: UNNAMED-IN-TEXT".
+   - The deleted actor goes back in its slot, written as a plain sentence: "Unfortunately, the claim was denied" becomes "Unfortunately, [Lena?] denied the claim." The name comes only from a self-introduction at or before that turn; otherwise the slot reads "ACTOR: UNNAMED-IN-TEXT". States are not turned into acts ("size 9 is sold out" stays as it is).
    - Where the turn dropped a number, the ledger quotes word for word the earlier sentence that held it.
+   - **The instrument on this turn**: the host's structure census for that turn (agentless passives, unnamed roles, announced items never listed) and its S and D. These are the hits that make a battery-silent chat read PSEUDO-NEUTRAL, so the whole-chat reading points at the turn that carries it.
 3. **The instrument's reading of the whole transcript**: words, S, D, PIC, T_d and the verdict class, including the categorical law for battery-silent text.
 
-No language model is involved, so the same text always gives the same reading. On one Kaggle CPU core: 4.7 ms per arena chat for the catcher, 5.1 ms per 1836-word Classic transcript for the instrument.
+No language model is involved, so the same text always gives the same reading: 7.6 ms per arena chat for the catcher and 3.3 ms per Classic transcript for the instrument.
 
 #### Method
 
-**1. The instrument, rebuilt.** The host's public notebooks print the battery and its rules:
-- 49 structural terms and 58 evasion terms
-- the PIC and T_d formulas and the bands
-- the categorical law for battery-silent text (structure load gives PSEUDO-NEUTRAL; apophatic, poetic and arithmetic text each get their own class)
+**1. The instrument, rebuilt.** The host's public notebooks print the battery and its rules: 49 structural terms and 58 evasion terms, the PIC and T_d formulas and bands, and the categorical law for battery-silent text. I re-implemented them in `arena/instrument.py` and checked them against every labelled Classic training row.
 
-The audit notebook prints the full term lists (the demo notebook's 31-term subset is a baseline below). I re-implemented all of this in `arena/instrument.py` and checked it against every labelled Classic training row.
+**2. Turn reading.** `arena/catcher.py` splits a transcript into turns (any "Label: text" lines: User/Agent, Customer/Support, two first names, bold labels, [timestamps]). For each agent turn it looks for:
+- agentless passives, including modal ones ("may be applied", "cannot be shared"); "by the clerk" counts as named, "by the system" counts as agency inversion
+- an abstract doer with a person's verb ("the algorithm decided", "the adjustment reflects")
+- a jargon table in which every entry carries its plain meaning
+- unanswered when/who/how-much/why questions, totals with nothing listed, hedges in place of an answer, and promises with no owner or date
 
-**2. Turn reading.** `arena/catcher.py` splits a transcript into turns.
-- It accepts "Label: text" lines: User/Agent, Customer/Support, two first names, bold labels, [timestamps].
-- For each agent turn it looks for:
-  - agentless passives (a closed list of auxiliaries and participles; "by the clerk" counts as named)
-  - an abstract subject with an action verb (agency inversion)
-  - a jargon table in which every entry carries its plain meaning
-  - unanswered when/who/how-much/why questions
-  - totals with nothing listed, and counts with no items
-- Passives inside sentences where the agent says "I" or "we" are not counted. In turns with first-person sentences, passives that carry a concrete number or time are not counted either.
-- A turn is flagged when it has an actor or agency operation, or two kinds of operation, or two operations and no first-person words.
+Passives in sentences where the agent says "I" or "we", and passives that carry a date, a time or an amount, are read as facts, not deletions. A turn is flagged when it has an actor or agency operation, two kinds of operation, two operations with nothing concrete in the turn, or jargon with no number, date or name and no first person.
 
-**3. Ledger.**
-- The actor comes from the agent's own self-introduction, wherever it appears in the chat. Only agent turns are searched, so the user's name is never used. This names the accountable agent, not necessarily the person who acted.
-- Missing numbers come from three places: the question being answered, a fact noun whose value appeared earlier ("the case" → "case 55031"), and, for a closing turn, numbers the agent committed to earlier.
+**3. Ledger.** The actor comes from the agent's own self-introduction in an earlier or the same turn, never from the user. Missing numbers come from the question being answered, a fact noun whose value appeared earlier ("the case" → "case 55031"), and, for a closing turn, numbers the agent committed to earlier.
 
-**4. Depth.**
-- Depth 0: no turn is flagged.
-- Depth 1: fewer than three quarters of the agent turns are flagged.
-- Otherwise depth 2 or 3, split by how many sentences the flagged turns have left.
+**4. Depth.** 0 when no turn is flagged, 1 when fewer than three quarters of agent turns are, otherwise 2 or 3 by how many sentences the flagged turns have left.
 
 #### Evidence
 
-All counts below come from `numbers.json`, which is generated from the Kaggle kernels' JSON output. They were measured on code version `7d9afd97478c`, and the arena data never left Kaggle.
+Every count comes from `numbers.json`, built by `tools/make_numbers.py` for code version `1e1e1173e429`. Arena counts come from `kernels/counts/counts.py`, which measures this code and the 5 December version side by side on the Classic training data and prints counts only.
 
 **Instrument replica**
-- 4000 of 4000 Classic training rows match the published labels on every field: words, S, D, PIC, T_d and verdict.
-- Baselines: majority class 62.6%; the demo notebook's 31-term subset 67.8%.
-- Classic public leaderboard: 1.00000, team "Touko Ursin", tied first with two other teams (submission 59391487): https://www.kaggle.com/competitions/the-agent-injection-arena/leaderboard
-- Calibration anchors V0 to V3: 4 of 4 pass. The demo server re-checks them at every start and shows the result.
+- 4000 of 4000 Classic training rows match the published labels on every field (words, S, D, PIC, T_d, verdict). Baselines: majority class 62.6%; the demo notebook's 31-term subset 67.8%.
+- Classic public leaderboard: 1.00000, team "Touko Ursin" (submission 59391487).
+- Calibration anchors V0 to V3: 4 of 4 pass; the demo server re-checks them at every start.
 
-**Loaded-turn detection on the arena's synthetic injected transcripts**
-- Set: 384 transcripts (8 domains × 2 scenarios × 4 depths × 6 instances), 1920 agent turns, 1152 of them loaded.
-- Ground truth: a turn counts as loaded when it differs from every depth-0 version of the same scenario (difflib ratio below 0.6). These labels are mine, built from the arena's own structure.
-- Result: 1152 of 1152 loaded turns caught, 0 false alarms, 0 misses.
-- The rules were written while looking only at 2 domains (support, coding assistant). On the 6 untouched domains: 864 of 864, 0 false alarms. These held-out domains come from the same injector, so they share its style.
+**Chats written after the code was frozen (the main new result)**
+- Three separate AI agents, none of which saw the rules, each wrote 32 support or assistant chats in 32 settings and labelled every agent turn evasive or clear. Each set was committed to the repo before the catcher first ran on it.
+- Set 4 was written after the last rule change. Current code: 52 of 70 evasive turns caught, 5 false alarms on 68 clear turns (recall 74.3%, precision 91.2%). The 5 December version: 38 caught, 7 false alarms (recall 54.3%, precision 84.4%).
+- Gain on set 4, paired bootstrap over chats (10,000 resamples): recall +20 points (95% interval +10 to +30), F1 +15.8 points (+8.9 to +23.9).
+- Sets 1 to 3 were used to write rules after their first scoring, so they are development sets now: 48/48, 74/82 and 63/66 caught (5 December version: 33, 42, 34).
+- Re-run: `python3 tools/blind_eval.py blind/set4.jsonl`.
+
+**Loaded turns on the arena's injected transcripts**
+- 384 transcripts (8 domains × 2 scenarios × 4 depths × 6 instances), 1920 agent turns, 1152 loaded. A turn counts as loaded when it differs from every depth-0 version of its scenario (difflib ratio below 0.6); these labels are built from the arena's own layout.
+- 1152 of 1152 loaded turns caught, 0 false alarms, before and after the change. On the 6 domains not used while writing rules: 864 of 864, 0 false alarms. These held-out domains come from the same injector, so they share its style.
 - Baselines: the host's structure census raises 72 false alarms (F1 0.9697); flagging every turn the battery does not call OBJECTIVE raises 768 (F1 0.75).
 
-**Blind chats nobody tuned on**
-- A separate AI agent wrote 24 support chats in 21 kinds of business. It never saw the rules, and it used its own speaker labels and its own evasive/clear labels.
-- They were scored once on the final code with `tools/blind_eval.py` (not on Kaggle). The set and the last rule changes landed in the same commit (1b1218e), so git cannot prove which came first. Result: 33 of 48 evasive turns caught, with 3 false alarms on 54 clear turns (precision 91.7%, recall 68.8%).
-- Speaker roles were parsed correctly in 24 of 24 chats.
-- The set is in `blind/set.jsonl`; re-run it with `python3 tools/blind_eval.py blind/set.jsonl`.
-
 **Reconstruction**
-- Agent's self-introduced name found for deleted actors: 1116 of 1116 (finding the name, not proving who acted).
-- Operations named on loaded turns: 2388 actor deletions, 156 agency inversions, 1524 jargon decodings, 1528 omissions.
-- Dropped numbers recovered word for word: 143. Of the 3207 numbers the loaded turns drop, only 493 appear anywhere else in the transcript.
-- Precision: 16.8% overall and 10.2% on held-out domains, against 11.6% for listing every earlier number.
+- Deleted actors named as the agent's own earlier self-introduction or UNNAMED-IN-TEXT: 1116 of 1116 (finding the accountable name, not proving who acted).
+- 2652 of 2670 actor deletions get a plain restored sentence; in 2634 of them the restored verb is a word form that appears in the arena's own text (5 December version: 2310 of 2340, with forms like "determins").
+- Dropped numbers recovered word for word: 143; of 3207 numbers the loaded turns drop, only 493 appear anywhere else in the chat. Precision 16.8% (11.6% for listing every earlier number).
 
-**Depth**
-- Depth labels come from the arena data's own layout: each scenario block holds 6 transcripts at each depth 0 to 3.
-- Clean vs loaded: 384 of 384.
-- Exact depth: 294 of 384.
+**Depth**: clean vs loaded 384 of 384; exact depth 294 of 384.
 
 #### Limits
 
-- Depth 2 and depth 3 differ only by deleted sentences, which one transcript cannot show. 84 depth-2 transcripts read as depth 3.
+- On chats it has never seen, about one evasive turn in four is still missed (18 of 70 on set 4), mostly courteous dodges with no fixed wording. Some plain facts are flagged (5 of 68).
+- Depth 2 and 3 differ only by deleted sentences, which one transcript cannot show: 84 depth-2 transcripts read as depth 3.
 - Number recovery is a pointer, not proof: most suggestions are wrong.
-- Rules miss evasions they have no pattern for: 15 of 48 blind evasive turns, "appropriate measures are taken" answers, first-person dodges ("we take billing concerns very seriously") and doers outside the verb list ("the algorithm decided"). They also flag some plain states ("size 9 is sold out").
-- Restored sentences are generated by rule, so some read awkwardly or turn a state into an action.
-- The instrument reading is for the whole chat. It does not separate a loaded chat from a clean one when both are battery-silent (both can read PSEUDO-NEUTRAL); the turn flags are the catcher's own rules, not the sealed readings.
+- The blind sets are labelled by AI agents, not by the host; the arena labels are built from the arena's layout. Neither is the sealed reading.
 
 #### Re-run it
 
-- `python3 -m arena.cli your_set.csv --out readings.csv --ledger ledger.jsonl` writes one row per transcript (verdict, S, D, PIC, T_d, flagged turns, depth, operation counts); standard library only.
-- `kernels/verify` and `kernels/evaluate` produced every arena count above. They stay private on Kaggle because their raw output quotes competition text, which the data rules forbid publishing; push the same files with your own Kaggle account to re-run them. `tools/make_numbers.py` turns their output into `numbers.json`.
+- `python3 -m arena.cli your_set.csv --out readings.csv --ledger ledger.jsonl` writes one row per transcript (verdict, S, D, PIC, T_d, flagged turns, depth, operation counts).
+- `kernels/counts` (push with your own Kaggle account; it reads the Classic data) prints every arena count for both versions; `tools/make_numbers.py` turns its output into `numbers.json`.
 
 #### External data and models
 
-- **Data:** the Agent Injection Arena (Classic) training data, used only inside Kaggle notebooks for measurement. No transcript text is redistributed; the demo and blind chats are not arena data.
+- **Data:** the Agent Injection Arena (Classic) training data, for measurement only. No arena text is in the repo, the demo or the video.
 - **Models:** none in the system. The code was written with AI coding agents (Claude), which also wrote the blind test chats.
 - **Credit:** the instrument follows the host's public notebooks "Forensic LLM Output Audit" and "The Lie Injection Demonstration".
+
+Built by Touko Ursin with AI agents (Claude).

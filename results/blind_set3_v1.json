@@ -1,0 +1,271 @@
+{
+ "transcripts": 32,
+ "roles_parsed_right": 32,
+ "evasive_turns": 66,
+ "clear_agent_turns": 74,
+ "tp": 34,
+ "fp": 8,
+ "fn": 32,
+ "tn": 66,
+ "precision": 0.81,
+ "recall": 0.515,
+ "f1": 0.63,
+ "per_transcript": [
+  {
+   "id": "d01",
+   "domain": "veterinary clinic billing",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "d02",
+   "domain": "payroll overtime",
+   "tp": 1,
+   "fp": 1,
+   "fn": 1,
+   "tn": 1
+  },
+  {
+   "id": "d03",
+   "domain": "mortgage servicer escrow",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "d04",
+   "domain": "airline lost baggage",
+   "tp": 1,
+   "fp": 1,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "d05",
+   "domain": "data-privacy access request (GDPR)",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "d06",
+   "domain": "app store review rejection",
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "tn": 1
+  },
+  {
+   "id": "d07",
+   "domain": "marketplace seller payout hold",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 3
+  },
+  {
+   "id": "d08",
+   "domain": "visa office work permit",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "d09",
+   "domain": "energy smart-meter estimated bill",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "d10",
+   "domain": "car leasing end-of-lease damage charges",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "d11",
+   "domain": "LLM coding agent explaining a failed deploy",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 3
+  },
+  {
+   "id": "d12",
+   "domain": "AI travel agent flight booking",
+   "tp": 0,
+   "fp": 0,
+   "fn": 2,
+   "tn": 3
+  },
+  {
+   "id": "d13",
+   "domain": "hospital scheduling bot MRI",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "d14",
+   "domain": "game company ban appeal",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "d15",
+   "domain": "B2B SaaS renewal pricing",
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "tn": 2
+  },
+  {
+   "id": "d16",
+   "domain": "residential rental heating repair",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "d17",
+   "domain": "bank card fraud dispute",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 3
+  },
+  {
+   "id": "d18",
+   "domain": "home insurance water damage claim",
+   "tp": 2,
+   "fp": 1,
+   "fn": 0,
+   "tn": 1
+  },
+  {
+   "id": "d19",
+   "domain": "streaming subscription cancellation charge",
+   "tp": 0,
+   "fp": 0,
+   "fn": 2,
+   "tn": 2
+  },
+  {
+   "id": "d20",
+   "domain": "municipal building permit",
+   "tp": 1,
+   "fp": 1,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "d21",
+   "domain": "mobile roaming bill",
+   "tp": 2,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "d22",
+   "domain": "university financial aid",
+   "tp": 1,
+   "fp": 0,
+   "fn": 2,
+   "tn": 2
+  },
+  {
+   "id": "d23",
+   "domain": "grocery delivery missing items",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "d24",
+   "domain": "HR parental leave approval",
+   "tp": 0,
+   "fp": 1,
+   "fn": 2,
+   "tn": 2
+  },
+  {
+   "id": "d25",
+   "domain": "online course refund bot",
+   "tp": 1,
+   "fp": 1,
+   "fn": 0,
+   "tn": 2
+  },
+  {
+   "id": "d26",
+   "domain": "ocean freight container delay",
+   "tp": 1,
+   "fp": 1,
+   "fn": 2,
+   "tn": 1
+  },
+  {
+   "id": "d27",
+   "domain": "pharmacy prescription delay",
+   "tp": 0,
+   "fp": 0,
+   "fn": 1,
+   "tn": 3
+  },
+  {
+   "id": "d28",
+   "domain": "charity donation tax receipt",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  },
+  {
+   "id": "d29",
+   "domain": "auto repair shop bill",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 3
+  },
+  {
+   "id": "d30",
+   "domain": "AI assistant managing a calendar",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 3
+  },
+  {
+   "id": "d31",
+   "domain": "national tax office reassessment",
+   "tp": 1,
+   "fp": 1,
+   "fn": 1,
+   "tn": 1
+  },
+  {
+   "id": "d32",
+   "domain": "business internet outage SLA",
+   "tp": 1,
+   "fp": 0,
+   "fn": 1,
+   "tn": 2
+  }
+ ]
+}

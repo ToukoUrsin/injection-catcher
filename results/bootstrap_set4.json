@@ -1,0 +1,1 @@
+{"recall_gain": 0.2, "recall_gain_ci95": [0.101, 0.304], "f1_gain": 0.158, "f1_gain_ci95": [0.089, 0.239], "resamples": 10000, "unit": "chat"}
